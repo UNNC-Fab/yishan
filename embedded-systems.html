@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arduino 开源硬件与综合实验作业报告</title>
+  <!-- 加载 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 加载 Inter 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    /* 自定义滚动条美化代码块 */
+    pre::-webkit-scrollbar, textarea.code-editor::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    pre::-webkit-scrollbar-track, textarea.code-editor::-webkit-scrollbar-track {
+      background: #1e293b;
+      border-radius: 8px;
+    }
+    pre::-webkit-scrollbar-thumb, textarea.code-editor::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 8px;
+    }
+    /* 打印 / 导出 PDF 样式优化 */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      section { break-inside: avoid; }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.-bottom-24{bottom:-6rem}.-left-24{left:-6rem}.-right-24{right:-6rem}.-top-24{top:-6rem}.bottom-6{bottom:1.5rem}.right-6{right:1.5rem}.top-0{top:0px}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.ml-2{margin-left:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-16{margin-top:4rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[16\/9\]{aspect-ratio:16/9}.aspect-video{aspect-ratio:16 / 9}.h-10{height:2.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-72{height:18rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-\[460px\]{max-height:460px}.w-1\/4{width:25%}.w-1\/5{width:20%}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-72{width:18rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.flex-1{flex:1 1 0%}.border-collapse{border-collapse:collapse}.translate-y-20{--tw-translate-y:5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.resize-y{resize:vertical}.scroll-mt-20{scroll-margin-top:5rem}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-16 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(4rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(4rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.divide-slate-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.scroll-smooth{scroll-behavior:smooth}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-tl-lg{border-top-left-radius:0.5rem}.rounded-tr-lg{border-top-right-radius:0.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-400\/30{border-color:rgb(251 191 36 / 0.3)}.border-indigo-100{--tw-border-opacity:1;border-color:rgb(224 231 255 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/40{border-color:rgb(255 255 255 / 0.4)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/20{background-color:rgb(99 102 241 / 0.2)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-700\/80{background-color:rgb(51 65 85 / 0.8)}.bg-slate-800\/40{background-color:rgb(30 41 59 / 0.4)}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250 / var(--tw-bg-opacity, 1))}.bg-teal-500\/20{background-color:rgb(20 184 166 / 0.2)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/85{background-color:rgb(255 255 255 / 0.85)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-indigo-50{--tw-gradient-from:#eef2ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(238 242 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-indigo-950{--tw-gradient-to:rgb(30 27 75 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #1e1b4b var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-purple-50{--tw-gradient-to:rgb(250 245 255 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #faf5ff var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.to-teal-50{--tw-gradient-to:#f0fdfa var(--tw-gradient-to-position)}.to-teal-500{--tw-gradient-to:#14b8a6 var(--tw-gradient-to-position)}.object-contain{object-fit:contain}.object-cover{object-fit:cover}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.align-top{vertical-align:top}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-emerald-500\/20{--tw-shadow-color:rgb(16 185 129 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-indigo-100 *::selection{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.selection\:text-indigo-800 *::selection{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.selection\:bg-indigo-100::selection{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.selection\:text-indigo-800::selection{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50\/80:hover{background-color:rgb(248 250 252 / 0.8)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:text-indigo-600:hover{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.hover\:text-indigo-800:hover{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-emerald-400:focus{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.focus\:bg-slate-900\/95:focus{background-color:rgb(15 23 42 / 0.95)}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline-flex{display:inline-flex}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:p-12{padding:3rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-12{padding-top:3rem;padding-bottom:3rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:text-5xl{font-size:3rem;line-height:1}}</style></head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center text-white font-bold shadow-sm">
+          A
+        </div>
+        <div>
+          <div class="text-sm font-bold text-slate-900 leading-tight">Arduino 课程作业</div>
+          <div class="text-[11px] text-slate-500">Tinkercad 仿真与开源硬件报告</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+        <a href="#basics" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition">1. 开源与基础</a>
+        <a href="#waterlight" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition">2. 流水灯实验</a>
+        <a href="#env-monitor" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition">3. 综合环境监测</a>
+        <a href="#final-project" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-indigo-600 transition">4. 期末开源对标</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="https://www.tinkercad.com/things/6vTdSOqMPeh-ingenious-amberis/editel?returnTo=https%3A%2F%2Fwww.tinkercad.com%2Fdashboard" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <span>Tinkercad 工作区</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+          </svg>
+        </a>
+        <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          打印 / 存PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+
+    <!-- 封面 Hero 区域 -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-8 sm:p-12 shadow-xl">
+      <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-indigo-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Open Source Hardware · Arduino Basic · Output &amp; Input
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+          Arduino 开源硬件基础与<br class="hidden sm:block">智能环境监测实践报告
+        </h1>
+
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          本网页整合了本次课程的全部实验内容：涵盖开源硬件理论、Tinkercad 电路搭建与流水灯实验、融合多路传感器与执行器的<strong>智能环境监测仪（Output + Input 合三为一）</strong>，以及面向最终Fablab课题<strong>「语音控制定点导览机器人」</strong>的跨平台开源项目深度对标。
+        </p>
+
+        <!-- 信息（点击即可直接编辑） -->
+        <div class="pt-2 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+          <div class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 flex items-center gap-2">
+            <span class="text-slate-400">汇报人：</span>
+            <span contenteditable="true" class="font-semibold text-white outline-none border-b border-dashed border-white/40 focus:border-emerald-400 px-1" title="点击可直接修改汇报人姓名">yishan</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 flex items-center gap-2">
+            <span class="text-slate-400">大作业方向：</span>
+            <span class="font-semibold text-emerald-300">语音控制 · 点位识别 · 自动讲解机器人</span>
+          </div>
+        </div>
+
+        <!-- 快捷操作 -->
+        <div class="pt-3 flex flex-wrap gap-3 no-print">
+          <a href="https://www.tinkercad.com/things/6vTdSOqMPeh-ingenious-amberis/editel?returnTo=https%3A%2F%2Fwww.tinkercad.com%2Fdashboard" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
+            打开我的 Tinkercad 仿真项目
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+          </a>
+          <a href="#env-monitor" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition">
+            查看综合实验代码
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 第一部分：开源硬件与 Arduino 基础知识 -->
+    <!-- ========================================================= -->
+    <section id="basics" class="space-y-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Part 01 · Theory &amp; Basics</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">开源硬件与 Arduino 核心基础</h2>
+        </div>
+        <span class="text-xs text-slate-500">覆盖要求：Learn Open Source Hardware, IDE, Coding &amp; Wiring</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- 卡片 1：什么是开源硬件 -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">01</div>
+          <h3 class="text-lg font-bold text-slate-900">什么是开源硬件 (OSH)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            开源硬件（Open Source Hardware）指电路原理图、PCB 设计文件、物料清单（BOM）与驱动代码全部公开的硬件生态。任何人都可以免费学习、修改、二次开发和制造。
+          </p>
+          <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
+            <li>• <strong>低门槛</strong>：Arduino 封装了底层寄存器操作</li>
+            <li>• <strong>强生态</strong>：海量传感器库与社区参考代码</li>
+            <li>• <strong>可复用</strong>：支持快速原型验证与迭代</li>
+          </ul>
+        </div>
+
+        <!-- 卡片 2：IDE 与编程核心概念 -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-lg">02</div>
+          <h3 class="text-lg font-bold text-slate-900">Arduino IDE 与编程结构</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            每个 Arduino 程序由只运行一次的 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-indigo-700 font-mono text-xs">setup()</code> 与循环执行的 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-indigo-700 font-mono text-xs">loop()</code> 组成。
+          </p>
+          <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
+            <li>• <strong>全局/局部变量</strong>：引脚与标定阈值放全局，临时读数放局部</li>
+            <li>• <strong>库函数 &amp; 参考代码</strong>：通过 <code class="font-mono">#include</code> 复用成熟驱动</li>
+            <li>• <strong>标定与解析</strong>：将 0~1023 原始信号换算为真实物理量</li>
+          </ul>
+        </div>
+
+        <!-- 卡片 3：电路连接与通信总线 -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg">03</div>
+          <h3 class="text-lg font-bold text-slate-900">硬件接线与信号类型</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            模块通用电源为 <strong>VCC（正极）</strong> 与 <strong>GND（接地）</strong>，信号引脚分为两类：
+          </p>
+          <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
+            <li>• <strong>Digital (D0~D13)</strong>：开关量（HIGH / LOW）</li>
+            <li>• <strong>Analog (A0~A5)</strong>：连续电压量（0~1023）</li>
+            <li>• <strong>通信总线</strong>：I2C (A4/A5)、UART (TX/RX)、SPI</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 第二部分：流水灯实验 (Water Light) -->
+    <!-- ========================================================= -->
+    <section id="waterlight" class="space-y-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Part 02 · Arduino Basic</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">实验一：流水灯程序 (Water Light)</h2>
+        </div>
+        <span class="text-xs text-slate-500">覆盖要求：Run Water Light Program &amp; Hardware Connect</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- 左侧：接线说明 + Tinkercad 截图上传 -->
+        <div class="lg:col-span-6 flex flex-col gap-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-indigo-500"></span>
+              Tinkercad 元件清单与接线表
+            </h3>
+            <p class="text-xs text-slate-500">所需元件：Arduino Uno R3 ×1、LED ×5、220Ω 电阻 ×5、面包板 ×1</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600">
+                    <th class="py-2 px-3 rounded-tl-lg">元件引脚</th>
+                    <th class="py-2 px-3">Arduino Uno 引脚</th>
+                    <th class="py-2 px-3 rounded-tr-lg">说明</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  <tr>
+                    <td class="py-2 px-3 font-medium">LED 1 ~ 5 正极（长脚）</td>
+                    <td class="py-2 px-3 font-mono text-indigo-600">D2, D3, D4, D5, D6</td>
+                    <td class="py-2 px-3">分别串联 220Ω 限流电阻</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 font-medium">LED 1 ~ 5 负极（短脚）</td>
+                    <td class="py-2 px-3 font-mono text-slate-900">GND</td>
+                    <td class="py-2 px-3">共地连接至面包板负极排</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tinkercad 截图预览区（支持本地上传替换） -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex-1 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-900 text-sm">Tinkercad 仿真截图（流水灯）</h3>
+              <label class="no-print cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                <span>上传截图</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'img-waterlight')">
+              </label>
+            </div>
+            <div class="relative rounded-xl overflow-hidden border border-dashed border-slate-300 bg-slate-100 aspect-video flex items-center justify-center">
+              <img id="img-waterlight" src="images/waterlight-tinkercad.png" alt="流水灯 Tinkercad 仿真截图" class="w-full h-full object-contain">
+            </div>
+            <p class="text-[11px] text-slate-400">提示：在 Tinkercad 运行仿真并截图后，点击右上角「上传截图」即可实时替换展示。</p>
+          </div>
+        </div>
+
+        <!-- 右侧：流水灯参考代码（支持在线编辑、复位与复制） -->
+        <div class="lg:col-span-6">
+          <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-md border border-slate-800 h-full flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-800/80 border-b border-slate-700">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="text-xs font-mono text-slate-300 ml-2">water_light.ino</span>
+                <span id="badge-waterlight" class="hidden px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-semibold border border-amber-400/30">已修改</span>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button onclick="resetCode('code-waterlight', 'badge-waterlight')" class="px-2.5 py-1 rounded-lg bg-slate-700/80 hover:bg-amber-600 text-slate-300 hover:text-white text-xs font-medium transition" title="恢复为默认参考代码">
+                  复位
+                </button>
+                <button onclick="copyCode('code-waterlight')" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
+                  复制代码
+                </button>
+              </div>
+            </div>
+            <div class="px-4 py-1.5 bg-slate-800/40 border-b border-slate-800 text-[11px] text-slate-400 flex items-center justify-between no-print">
+              <span>支持直接在下方修改引脚或延时参数，点击「复位」可随时还原</span>
+              <span class="font-mono text-slate-500">可编辑</span>
+            </div>
+            <textarea id="code-waterlight" spellcheck="false" rows="20" oninput="markCodeModified('code-waterlight', 'badge-waterlight')" class="code-editor w-full flex-1 bg-slate-900 p-4 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed outline-none resize-y focus:bg-slate-900/95">// 实验一：5灯往返流水灯 (Water Light)
+// 适用平台：Tinkercad Arduino Uno R3
+
+// 全局变量：定义 5 个 LED 连接的数字引脚
+const int ledPins[] = {2, 3, 4, 5, 6};
+const int ledCount = 5;
+const int delayTime = 200; // 每个灯点亮时间(毫秒)
+
+void setup() {
+  // 循环将所有 LED 引脚设为输出模式
+  for (int i = 0; i &lt; ledCount; i++) {
+    pinMode(ledPins[i], OUTPUT);
+  }
+}
+
+void loop() {
+  // 从左到右依次点亮
+  for (int i = 0; i &lt; ledCount; i++) {
+    digitalWrite(ledPins[i], HIGH);
+    delay(delayTime);
+    digitalWrite(ledPins[i], LOW);
+  }
+
+  // 从右到左往返点亮
+  for (int i = ledCount - 2; i &gt; 0; i--) {
+    digitalWrite(ledPins[i], HIGH);
+    delay(delayTime);
+    digitalWrite(ledPins[i], LOW);
+  }
+}</textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 第三部分：合三为一综合实验（Output + Input + 环境监测仪） -->
+    <!-- ========================================================= -->
+    <section id="env-monitor" class="space-y-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Part 03 · Output + Input Integrated</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">实验二：智能环境监测与自动调节装置</h2>
+        </div>
+        <span class="text-xs text-slate-500">合三为一覆盖：Output (LED/电机/屏幕) + Input (开关/温敏/光敏) + 环境监测仪</span>
+      </div>
+
+      <!-- 系统逻辑总览卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+              输入端 (Arduino Input)
+            </h3>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700">采集与控制</span>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2.5">
+            <li class="flex items-start gap-2">
+              <span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-700 mt-0.5">A0</span>
+              <span><strong>TMP36 温度传感器</strong>（Tinkercad 原生自带）：实时读取电压并按公式标定换算为摄氏度。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-700 mt-0.5">A1</span>
+              <span><strong>光敏电阻 (Photoresistor)</strong> + 10kΩ 分压电阻：监测环境光照强度并映射为 0%~100%。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-700 mt-0.5">D2</span>
+              <span><strong>轻触按键开关 (Pushbutton)</strong>：按下切换「AUTO 自动温控」与「MAN 手动强制散热」模式。</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              输出端 (Arduino Output)
+            </h3>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">显示与执行</span>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2.5">
+            <li class="flex items-start gap-2">
+              <span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-700 mt-0.5">A4/A5</span>
+              <span><strong>LCD 16 x 2 (I2C) 屏幕</strong>：实时显示当前温度、光照百分比、运行模式与通风口状态。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-700 mt-0.5">D7</span>
+              <span><strong>LED 补光灯</strong>（串联 220Ω 电阻）：当光照低于 40% 时自动亮起补光。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-700 mt-0.5">D9</span>
+              <span><strong>微型舵机电机 (Micro Servo)</strong>：当温度 ≥ 28°C 或处于手动模式时，旋转至 90° 打开通风窗散热。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tinkercad 综合装置截图上传区 -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900">Tinkercad 综合电路搭建与仿真运行截图</h3>
+            <p class="text-xs text-slate-500 mt-0.5">建议展示：调节 TMP36 温度滑块超过 28°C 时，LCD 屏幕刷新、舵机转动且光线变暗时 LED 点亮的画面</p>
+          </div>
+          <label class="no-print cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">
+            <span>上传综合实验截图</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'img-env')">
+          </label>
+        </div>
+        <div class="relative rounded-xl overflow-hidden border border-dashed border-slate-300 bg-slate-100 aspect-[16/9] max-h-[460px] flex items-center justify-center">
+          <img id="img-env" src="images/environment-monitor-tinkercad.png" alt="智能环境监测仪 Tinkercad 仿真截图" class="w-full h-full object-contain bg-slate-100">
+        </div>
+      </div>
+
+      <!-- 综合装置完整代码（直接兼容 Tinkercad，支持在线编辑、复位与复制） -->
+      <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-md border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-800/80 border-b border-slate-700">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-mono text-slate-300 ml-2">smart_env_monitor.ino (Tinkercad 原生兼容版)</span>
+            <span id="badge-env" class="hidden px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-semibold border border-amber-400/30">已修改</span>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="resetCode('code-env', 'badge-env')" class="px-2.5 py-1 rounded-lg bg-slate-700/80 hover:bg-amber-600 text-slate-300 hover:text-white text-xs font-medium transition" title="恢复为默认参考代码">
+              复位
+            </button>
+            <button onclick="copyCode('code-env')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">
+              复制完整代码
+            </button>
+          </div>
+        </div>
+        <div class="px-4 py-1.5 bg-slate-800/40 border-b border-slate-800 text-[11px] text-slate-400 flex items-center justify-between no-print">
+          <span>可直接修改温度阈值（TEMP_THRESHOLD）、光照阈值或引脚号，复制后会复制你修改后的代码</span>
+          <span class="font-mono text-slate-500">可编辑</span>
+        </div>
+        <textarea id="code-env" spellcheck="false" rows="32" oninput="markCodeModified('code-env', 'badge-env')" class="code-editor w-full bg-slate-900 p-4 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed outline-none resize-y focus:bg-slate-900/95">// 综合实验：智能环境监测与自动调节装置
+// 覆盖：Input (TMP36温度 + 光敏电阻 + 按键开关) &amp; Output (I2C LCD屏 + LED + 舵机电机)
+// 注意：Tinkercad 中的 "LCD 16 x 2 (I2C)" 默认使用 Adafruit_LiquidCrystal 库
+
+#include &lt;Adafruit_LiquidCrystal.h&gt;
+#include &lt;Servo.h&gt;
+
+// --- 1. 全局变量与引脚定义 ---
+const int TEMP_PIN  = A0; // TMP36 温度传感器
+const int LIGHT_PIN = A1; // 光敏电阻分压信号
+const int BTN_PIN   = 2;  // 轻触开关（模式切换）
+const int LED_PIN   = 7;  // 自动补光 LED
+const int SERVO_PIN = 9;  // 舵机（模拟散热通风窗/电机）
+
+const float TEMP_THRESHOLD = 28.0; // 温度触发阈值 (28°C)
+const int LIGHT_THRESHOLD  = 40;   // 光照补光阈值 (40%)
+
+bool manualMode = false;           // false=自动模式, true=手动强制开启散热
+bool lastBtnState = HIGH;
+
+Adafruit_LiquidCrystal lcd(0);     // 初始化 Tinkercad I2C LCD (默认地址 0)
+Servo ventServo;                   // 创建舵机对象
+
+void setup() {
+  Serial.begin(9600);
+  
+  pinMode(BTN_PIN, INPUT_PULLUP);  // 开启内部上拉电阻，按下为 LOW
+  pinMode(LED_PIN, OUTPUT);
+  
+  ventServo.attach(SERVO_PIN);
+  ventServo.write(0);              // 初始关闭通风口 (0度)
+
+  lcd.begin(16, 2);
+  lcd.setBacklight(1);             // 打开屏幕背光
+  lcd.setCursor(0, 0);
+  lcd.print("Env Monitor Ready");
+  delay(1200);
+  lcd.clear();
+}
+
+void loop() {
+  // --- 2. 读取开关状态（防抖切换模式） ---
+  bool currentBtn = digitalRead(BTN_PIN);
+  if (lastBtnState == HIGH &amp;&amp; currentBtn == LOW) {
+    manualMode = !manualMode;
+    delay(50); // 简单按键消抖
+  }
+  lastBtnState = currentBtn;
+
+  // --- 3. 读取并解析传感器数据（标定换算） ---
+  // TMP36 标定公式：温度(°C) = (电压 - 0.5V) * 100
+  int rawTemp = analogRead(TEMP_PIN);
+  float voltage = rawTemp * (5.0 / 1023.0);
+  float tempC = (voltage - 0.5) * 100.0;
+
+  // 光敏电阻原始值映射到 0%~100%
+  int rawLight = analogRead(LIGHT_PIN);
+  int lightPct = map(rawLight, 0, 1023, 0, 100);
+
+  // --- 4. Output 逻辑联动控制 ---
+  // (1) 光照不足时点亮 LED 补光
+  if (lightPct &lt; LIGHT_THRESHOLD) {
+    digitalWrite(LED_PIN, HIGH);
+  } else {
+    digitalWrite(LED_PIN, LOW);
+  }
+
+  // (2) 手动模式 或 温度超标时，转动舵机打开散热通风口
+  bool isVentOpen = manualMode || (tempC &gt;= TEMP_THRESHOLD);
+  ventServo.write(isVentOpen ? 90 : 0);
+
+  // (3) 刷新 I2C LCD 屏幕显示
+  lcd.setCursor(0, 0);
+  lcd.print("T:");
+  lcd.print(tempC, 1);
+  lcd.print("C L:");
+  lcd.print(lightPct);
+  lcd.print("%   ");
+
+  lcd.setCursor(0, 1);
+  lcd.print(manualMode ? "MAN " : "AUTO");
+  lcd.print(" Vent:");
+  lcd.print(isVentOpen ? "OPEN " : "CLOSE");
+
+  // 串口同步打印便于调试
+  Serial.print("Temp: "); Serial.print(tempC, 1);
+  Serial.print(" C | Light: "); Serial.print(lightPct);
+  Serial.print("% | Mode: "); Serial.println(manualMode ? "MANUAL" : "AUTO");
+
+  delay(300);
+}</textarea>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 第四部分：期末项目开源案例对比分析（跨平台真实外链） -->
+    <!-- ========================================================= -->
+    <section id="final-project" class="space-y-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Part 04 · Final Project Research</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">期末课题开源对标：语音控制定点导览机器人</h2>
+        </div>
+        <span class="text-xs text-slate-500">覆盖要求：Compare Similar Open Source Projects (Advantages &amp; Disadvantages)</span>
+      </div>
+
+      <!-- 课题流程概览 -->
+      <div class="bg-gradient-to-r from-indigo-50 via-purple-50 to-teal-50 rounded-2xl p-6 border border-indigo-100">
+        <div class="text-sm font-bold text-slate-900 mb-3">本组期末目标闭环（不局限于单一硬件平台，兼顾语音 + 点位识别 + 讲解）</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="bg-white/90 rounded-xl p-4 border border-white shadow-sm">
+            <div class="font-bold text-indigo-700 mb-1">① 语音指令输入</div>
+            <p class="text-slate-600">观众说出目标展区名称（如“去 1 号展台”），语音模块解析出目标点位 ID。</p>
+          </div>
+          <div class="bg-white/90 rounded-xl p-4 border border-white shadow-sm">
+            <div class="font-bold text-purple-700 mb-1">② 自主行进与点位识别</div>
+            <p class="text-slate-600">机器人沿规划路线行驶并避障，通过 RFID / 二维码 / 激光点位确认精准到达目标。</p>
+          </div>
+          <div class="bg-white/90 rounded-xl p-4 border border-white shadow-sm">
+            <div class="font-bold text-emerald-700 mb-1">③ 停靠与自动讲解</div>
+            <p class="text-slate-600">抵达目标点位后自动刹车，触发对应展品的语音播报（MP3/TTS）与屏幕图文展示。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 四个跨平台真实开源项目对比表（含直接外链跳转） -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-slate-100 text-xs uppercase tracking-wider">
+                <th class="py-4 px-5 w-1/4">开源项目与直达链接</th>
+                <th class="py-4 px-5 w-1/5">核心技术栈（跨平台）</th>
+                <th class="py-4 px-5 w-1/5">优点 (Advantages)</th>
+                <th class="py-4 px-5 w-1/5">缺点 (Disadvantages)</th>
+                <th class="py-4 px-5">与本组相关性与启发</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <!-- 项目 1：IIT R1 Tour Guide Robot -->
+              <tr class="hover:bg-slate-50/80 align-top">
+                <td class="py-4 px-5 space-y-2">
+                  <div class="font-bold text-slate-900">1. hsp-iit / tour-guide-robot</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-[10px] font-bold">相关性 ★★★★★</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">ROS2 / YARP</span>
+                  </div>
+                  <a href="https://github.com/hsp-iit/tour-guide-robot" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+                    前往 GitHub 仓库
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                  </a>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1">
+                  <div>• 意大利理工学院 (IIT) 开源导览栈</div>
+                  <div>• ROS2 + YARP + RPLidar 激光导航</div>
+                  <div>• Porcupine 语音唤醒 + TTS 讲解</div>
+                  <div>• JSON 定义兴趣点 (PoI) 与讲解词</div>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1.5 text-emerald-800">
+                  <div>✓ 架构最完整：涵盖语音唤醒、点位管理（Tour Manager）、自主导航与讲解</div>
+                  <div>✓ 支持用 JSON 灵活配置各展区点位和解说文本</div>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1.5 text-rose-700">
+                  <div>✗ 硬件门槛高（需激光雷达、Ubuntu 工控机/高配硬件）</div>
+                  <div>✗ 依赖云端语音服务与复杂 ROS2 环境部署</div>
+                </td>
+                <td class="py-4 px-5 text-xs text-slate-600">
+                  直接借鉴其<strong>「JSON 点位表 + Tour Manager 状态机」</strong>设计思想：把每个点位编号与对应讲解内容解耦管理。
+                </td>
+              </tr>
+
+              <!-- 项目 2：ESP32 TensorFlow Lite Voice Controlled Robot -->
+              <tr class="hover:bg-slate-50/80 align-top">
+                <td class="py-4 px-5 space-y-2">
+                  <div class="font-bold text-slate-900">2. atomic14 / voice-controlled-robot</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">相关性 ★★★★☆</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">ESP32 / TinyML</span>
+                  </div>
+                  <a href="https://github.com/atomic14/voice-controlled-robot" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+                    前往 GitHub 仓库
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                  </a>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1">
+                  <div>• ESP32 主控 + TensorFlow Lite 模型</div>
+                  <div>• INMP441 I2S 数字麦克风</div>
+                  <div>• FS90R 连续旋转舵机底盘</div>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1.5 text-emerald-800">
+                  <div>✓ <strong>纯本地离线语音识别</strong>，无需联网和手机 App</div>
+                  <div>✓ 硬件成本极低，提供完整 3D 打印外壳与模型训练 Notebook</div>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1.5 text-rose-700">
+                  <div>✗ 仅支持少量关键词（前后左右），无点位识别与讲解播报</div>
+                  <div>✗ 嘈杂展馆环境下自训练小模型抗噪能力有限</div>
+                </td>
+                <td class="py-4 px-5 text-xs text-slate-600">
+                  证明了<strong>边缘端离线语音控制</strong>的可行性；本组可采用 ESP32 或专用离线语音芯片直接识别点位指令。
+                </td>
+              </tr>
+
+              <!-- 项目 3：The Guide Robot (Hackster.io) -->
+              <tr class="hover:bg-slate-50/80 align-top">
+                <td class="py-4 px-5 space-y-2">
+                  <div class="font-bold text-slate-900">3. The Guide Robot (博物馆导览车)</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">相关性 ★★★★☆</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">Raspberry Pi</span>
+                  </div>
+                  <a href="https://www.hackster.io/robotics/the-guide-robot-f126be" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+                    前往 Hackster.io 详情页
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                  </a>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1">
+                  <div>• Raspberry Pi 3B + Python</div>
+                  <div>• 红外循迹传感器 + 直流电机驱动</div>
+                  <div>• Espeak TTS 文本转语音 + 功放喇叭</div>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1.5 text-emerald-800">
+                  <div>✓ 紧扣博物馆展品介绍场景，结构清晰、开发周期短</div>
+                  <div>✓ 使用 TTS 引擎可直接将文本转语音，改讲解词极方便</div>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1.5 text-rose-700">
+                  <div>✗ 需人工通过 Telegram 发指令停靠，无法自主识别到达了哪个点位</div>
+                  <div>✗ Espeak 合成机械音较重，听感不如预录音频自然</div>
+                </td>
+                <td class="py-4 px-5 text-xs text-slate-600">
+                  在它的循迹与语音播报基础上，我们增加<strong>地面 RFID/二维码点位识别</strong>，实现全自动精准停靠讲解。
+                </td>
+              </tr>
+
+              <!-- 项目 4：Robot-Computer-Vision (RPi + Arduino + Voice) -->
+              <tr class="hover:bg-slate-50/80 align-top">
+                <td class="py-4 px-5 space-y-2">
+                  <div class="font-bold text-slate-900">4. roshan151 / Robot-Computer-Vision</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">相关性 ★★★★☆</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">RPi + Arduino + AI</span>
+                  </div>
+                  <a href="https://github.com/roshan151/Robot-Computer-Vision" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+                    前往 GitHub 仓库
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                  </a>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1">
+                  <div>• 上位机：Raspberry Pi + 实时语音大模型 + 摄像头视觉识别</div>
+                  <div>• 下位机：Arduino 负责电机 PID、编码器与急停控制</div>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1.5 text-emerald-800">
+                  <div>✓ <strong>上下位机分层清晰</strong>：AI 语音卡顿不会影响底层运动安全与急停</div>
+                  <div>✓ 融合视觉与自然语音对话，可识别展品并自由问答</div>
+                </td>
+                <td class="py-4 px-5 text-xs space-y-1.5 text-rose-700">
+                  <div>✗ 多设备联调复杂，且实时语音模型依赖稳定高速网络</div>
+                </td>
+                <td class="py-4 px-5 text-xs text-slate-600">
+                  非常优秀的工程架构参考：如果后期升级为<strong>视觉识别展品 + 智能问答</strong>，可采用此「树莓派/ESP32 + Arduino」分工模式。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="border-t border-slate-200 bg-white mt-16 py-8 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4 space-y-1">
+      <p class="font-medium text-slate-700">Arduino Open Source Hardware &amp; Basic Course Assignment</p>
+      <p>支持在线编辑/复位代码、实时上传 Tinkercad 仿真截图及一键导出 PDF 提交</p>
+    </div>
+  </footer>
+
+  <!-- 轻提示 Toast 容器（替代 alert） -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg">操作成功</span>
+    </div>
+  </div>
+
+  <!-- 交互脚本 -->
+  <script>
+    // 1. 轻提示弹窗函数（避免使用 alert）
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    // 2. 代码编辑器初始化：保存默认代码以支持“复位” + 支持 Tab 键缩进
+    const defaultCodes = {};
+    document.querySelectorAll('textarea.code-editor').forEach(editor => {
+      defaultCodes[editor.id] = editor.value;
+      // 支持在代码框内按 Tab 插入两个空格，避免焦点跳走
+      editor.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.substring(0, start) + '  ' + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = start + 2;
+          const badgeId = this.id.replace('code-', 'badge-');
+          markCodeModified(this.id, badgeId);
+        }
+      });
+    });
+
+    // 3. 标记代码是否已被用户修改
+    function markCodeModified(editorId, badgeId) {
+      const editor = document.getElementById(editorId);
+      const badge = document.getElementById(badgeId);
+      if (!editor || !badge) return;
+      if (editor.value !== defaultCodes[editorId]) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // 4. 一键复位代码到初始默认状态
+    function resetCode(editorId, badgeId) {
+      try {
+        const editor = document.getElementById(editorId);
+        const badge = document.getElementById(badgeId);
+        if (!editor || defaultCodes[editorId] === undefined) return;
+        editor.value = defaultCodes[editorId];
+        if (badge) badge.classList.add('hidden');
+        showToast('代码已复位为默认参考版本');
+      } catch (err) {
+        showToast('复位失败，请刷新页面重试');
+      }
+    }
+
+    // 5. 复制代码功能（复制用户修改后的最新代码，使用兼容性最好的 document.execCommand('copy')）
+    function copyCode(elementId) {
+      try {
+        const codeElement = document.getElementById(elementId);
+        if (!codeElement) return;
+        const textToCopy = codeElement.tagName === 'TEXTAREA' ? codeElement.value : codeElement.innerText;
+
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = textToCopy;
+        tempTextarea.style.position = 'fixed';
+        tempTextarea.style.left = '-9999px';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempTextarea);
+
+        showToast('当前代码已复制，可直接粘贴到 Tinkercad 中运行！');
+      } catch (err) {
+        showToast('复制失败，请手动选中代码复制');
+      }
+    }
+
+    // 6. 本地 Tinkercad 截图实时上传预览功能
+    function handleImageUpload(event, imgId) {
+      try {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = document.getElementById(imgId);
+          if (img) {
+            img.src = e.target.result;
+            showToast('截图已成功替换预览！');
+          }
+        };
+        reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('图片加载失败，请重试');
+      }
+    }
+  </script>
+
+</body></html>
