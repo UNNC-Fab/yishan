@@ -1,18 +1,1887 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>结构设计与数字加工 · UNNC-Fab2026</title>
-  <link rel="stylesheet" href="course-index.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMF 材料、后处理与色彩定义研究 · Week 2 Task 6 | Yishan</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans SC & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            studio: {
+              bg: '#F6F5F1',
+              card: '#FFFFFF',
+              border: '#E6E4DD',
+              ink: '#1A1A1D',
+              muted: '#52525B',
+              subtle: '#71717A',
+            },
+            mat: {
+              metal: '#475569',     // 金属 - 钛灰蓝
+              plastic: '#D94854',   // 塑料/弹性体 - 珊瑚红
+              ceramic: '#9A6B4C',   // 陶瓷 - 温润陶土
+              composite: '#1F5E5B', // 复合材料 - 碳纤墨绿
+            },
+            cup: {
+              yellow: '#E2A538',
+              cocoa: '#5B413E',
+              coral: '#D94854',
+              mistblue: '#A8BCE2',
+            }
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F5F1;
+      color: #1A1A1D;
+      font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 工业实验室极细坐标网格 */
+    .lab-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(26, 26, 29, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(26, 26, 29, 0.04) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    /* 交互热点脉冲动效 */
+    @keyframes pulseRing {
+      0% { transform: translate(-50%, -50%) scale(0.96); box-shadow: 0 0 0 0 rgba(217, 72, 84, 0.5); }
+      70% { transform: translate(-50%, -50%) scale(1.04); box-shadow: 0 0 0 10px rgba(217, 72, 84, 0); }
+      100% { transform: translate(-50%, -50%) scale(0.96); box-shadow: 0 0 0 0 rgba(217, 72, 84, 0); }
+    }
+    .hotspot-active {
+      animation: pulseRing 2s infinite;
+    }
+
+    /* 自定义滑块样式 */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: #E6E4DD;
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1A1A1D;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* CMF 材质球 5 种表面后处理纹理层 */
+    .material-sphere {
+      position: relative;
+      border-radius: 9999px;
+      overflow: hidden;
+      transition: background-color 0.18s ease, box-shadow 0.25s ease;
+    }
+    /* 1. 哑光喷粉 + UV 立体格纹 */
+    .finish-uvgrid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.72) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.72) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+      filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.22));
+    }
+    /* 2. 模具咬花磨砂塑料 */
+    .finish-frosted {
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 0);
+      background-size: 5px 5px;
+      background-position: 0 0, 2.5px 2.5px;
+    }
+    /* 3. CNC 同心圆 CD 纹金属 */
+    .finish-cdmetal {
+      background:
+        repeating-radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.22) 0px,
+          rgba(255, 255, 255, 0.22) 1px,
+          rgba(0, 0, 0, 0.16) 1px,
+          rgba(0, 0, 0, 0.16) 2.2px
+        ),
+        conic-gradient(
+          from 25deg at 50% 50%,
+          rgba(255, 255, 255, 0.55) 0deg,
+          rgba(0, 0, 0, 0.28) 55deg,
+          rgba(255, 255, 255, 0.5) 125deg,
+          rgba(0, 0, 0, 0.32) 205deg,
+          rgba(255, 255, 255, 0.52) 290deg,
+          rgba(255, 255, 255, 0.55) 360deg
+        );
+      mix-blend-mode: overlay;
+    }
+    /* 4. 高光等离子陶瓷 */
+    .finish-ceramic {
+      background: radial-gradient(ellipse at 30% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.18) 26%, rgba(255, 255, 255, 0) 52%);
+    }
+    /* 5. 碳纤维编织清漆 */
+    .finish-carbon {
+      background-image:
+        linear-gradient(45deg, rgba(0, 0, 0, 0.42) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.42) 75%),
+        linear-gradient(45deg, rgba(255, 255, 255, 0.18) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.18) 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 6px 6px;
+    }
+
+    /* 隐藏滚动条 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body>
-  <main class="site assignment">
-    <a class="back-link" href="index.html">返回课程作业</a>
-    <header class="masthead">
-      <h1>结构设计与数字加工</h1>
-      <p>作业待补充</p>
-    </header>
+<body class="bg-studio-bg text-studio-ink selection:bg-cup-yellow/30 selection:text-studio-ink">
+
+  <!-- ==================== 顶部固定导航栏 ==================== -->
+  <header class="sticky top-0 z-50 bg-studio-bg/92 backdrop-blur-md border-b border-studio-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 shrink-0 group">
+        <div class="w-8 h-8 rounded-lg bg-studio-ink text-white flex items-center justify-center font-mono text-xs font-semibold tracking-tighter group-hover:bg-mat-metal transition-colors">
+          CMF
+        </div>
+        <div class="leading-tight">
+          <p class="text-sm font-semibold tracking-tight text-studio-ink">UNNC · Sophirobot Lab</p>
+          <p class="text-[11px] font-mono text-studio-subtle">WEEK 02 / TASK 06 · YISHAN</p>
+        </div>
+      </a>
+
+      <!-- 桌面端锚点导航 -->
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-studio-muted">
+        <a href="#tumbler-anatomy" class="px-3 py-2 rounded-lg hover:bg-white hover:text-studio-ink transition-colors">01 水杯实拍解剖</a>
+        <a href="#material-mapping" class="px-3 py-2 rounded-lg hover:bg-white hover:text-studio-ink transition-colors">02 四大材料映射</a>
+        <a href="#materials-matrix" class="px-3 py-2 rounded-lg hover:bg-white hover:text-studio-ink transition-colors">03 行业与科研矩阵</a>
+        <a href="#color-systems" class="px-3 py-2 rounded-lg hover:bg-white hover:text-studio-ink transition-colors">04 色彩体系与模拟器</a>
+        <a href="#wall-thickness" class="px-3 py-2 rounded-lg hover:bg-white hover:text-studio-ink transition-colors">05 壁厚工艺备忘</a>
+      </nav>
+
+      <!-- 移动端横向滚动导航 -->
+      <div class="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+        <a href="#tumbler-anatomy" class="px-2.5 py-1.5 rounded-md bg-white border border-studio-border text-[11px] font-medium whitespace-nowrap">01 水杯解剖</a>
+        <a href="#material-mapping" class="px-2.5 py-1.5 rounded-md bg-white border border-studio-border text-[11px] font-medium whitespace-nowrap">02 材料映射</a>
+        <a href="#materials-matrix" class="px-2.5 py-1.5 rounded-md bg-white border border-studio-border text-[11px] font-medium whitespace-nowrap">03 行业科研</a>
+        <a href="#color-systems" class="px-2.5 py-1.5 rounded-md bg-white border border-studio-border text-[11px] font-medium whitespace-nowrap">04 色彩模拟</a>
+        <a href="#wall-thickness" class="px-2.5 py-1.5 rounded-md bg-white border border-studio-border text-[11px] font-medium whitespace-nowrap">05 壁厚备忘</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-24">
+
+    <!-- ==================== Hero 头部画册封面 ==================== -->
+    <section>
+      <div class="bg-studio-card border border-studio-border rounded-3xl p-6 sm:p-10 lg:p-12 shadow-[0_2px_20px_rgba(26,26,29,0.03)] overflow-hidden relative">
+        <!-- 四大材料专属识别色条 -->
+        <div class="absolute top-0 right-0 flex h-1.5 w-64 sm:w-96">
+          <span class="flex-1 bg-mat-metal" title="金属 - 钛灰蓝"></span>
+          <span class="flex-1 bg-mat-plastic" title="塑料/弹性体 - 珊瑚红"></span>
+          <span class="flex-1 bg-mat-ceramic" title="陶瓷 - 温润陶土"></span>
+          <span class="flex-1 bg-mat-composite" title="复合材料 - 碳纤墨绿"></span>
+        </div>
+
+        <!-- 课程元数据胶囊 -->
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-studio-bg border border-studio-border text-xs font-mono font-medium text-studio-ink">
+            <span class="w-1.5 h-1.5 rounded-full bg-mat-metal"></span>
+            UNNC · Sophirobot 具身应用
+          </span>
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-studio-bg border border-studio-border text-xs font-mono text-studio-muted">
+            Week 2 结构设计与数字加工
+          </span>
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-mat-plastic/10 border border-mat-plastic/25 text-xs font-mono font-semibold text-mat-plastic">
+            Task 6 · 独立版
+          </span>
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-studio-ink text-white text-xs font-mono">
+            Author: Yishan
+          </span>
+        </div>
+
+        <div class="max-w-3xl">
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-studio-ink leading-[1.18]">
+            CMF 材料分析与颜色定义研究
+          </h1>
+          <p class="mt-4 text-sm sm:text-base lg:text-lg text-studio-muted leading-relaxed">
+            以身边的 <strong>BEDDYBEAR 生物钛保温杯</strong> 为实拍解剖样本，从 5 个微观视角拆解 8 大核心部件的材质与表面后处理工艺，并将其精准映射至<strong>金属、塑料、陶瓷、复合材料</strong>四大体系的行业量产标杆与 2024–2026 顶刊科研前沿。
+          </p>
+        </div>
+
+        <!-- 四大材料图例 & 关键数据 -->
+        <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-studio-bg/75 border border-studio-border p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-mat-metal text-white">金属 METAL</span>
+              <span class="text-xs font-mono text-studio-subtle">03 部件</span>
+            </div>
+            <p class="mt-3 text-xs text-studio-muted">不锈钢 UV 涂装 · 生物钛内胆 · CNC CD 纹转轴</p>
+          </div>
+
+          <div class="rounded-2xl bg-studio-bg/75 border border-studio-border p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-mat-plastic text-white">塑料 PLASTIC</span>
+              <span class="text-xs font-mono text-studio-subtle">05 部件</span>
+            </div>
+            <p class="mt-3 text-xs text-studio-muted">晒纹 PP 盖/吸管 · TPE 软提手 · 浮雕硅胶底垫</p>
+          </div>
+
+          <div class="rounded-2xl bg-studio-bg/75 border border-studio-border p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-mat-ceramic text-white">陶瓷 CERAMIC</span>
+              <span class="text-xs font-mono text-studio-subtle">矩阵补齐</span>
+            </div>
+            <p class="mt-3 text-xs text-studio-muted">Rado 等离子表壳 · 氧化锆空心球光子结构色</p>
+          </div>
+
+          <div class="rounded-2xl bg-studio-bg/75 border border-studio-border p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-mat-composite text-white">复合 COMPOSITE</span>
+              <span class="text-xs font-mono text-studio-subtle">矩阵补齐</span>
+            </div>
+            <p class="mt-3 text-xs text-studio-muted">DJI Inspire 3 碳纤机臂 · DLP 纳米颗粒偏析</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块一：BEDDYBEAR 生物钛保温杯实拍深度解剖 ==================== -->
+    <section id="tumbler-anatomy" class="scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-mat-plastic font-semibold mb-1.5">01 / Field Object Deep Anatomy</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-studio-ink">生活用品实拍深度解剖：BEDDYBEAR 生物钛保温杯</h2>
+          <p class="mt-1.5 text-sm text-studio-muted">切换左侧 5 个特写视角观察工业细节，点击 1~8 号热点查看对应部件的 C/M/F 与后处理链路；每个视角均支持上传您的实拍原图并裁切。</p>
+        </div>
+        <!-- 实拍主色卡 -->
+        <div class="flex items-center gap-2 bg-white border border-studio-border rounded-xl px-3 py-2 self-start sm:self-auto shrink-0">
+          <span class="text-[11px] font-mono text-studio-subtle mr-1">SWATCH</span>
+          <span class="w-4 h-4 rounded-full bg-[#E2A538] border border-black/10" title="明黄杯身"></span>
+          <span class="w-4 h-4 rounded-full bg-[#5B413E] border border-black/10" title="可可棕杯盖与硅胶底"></span>
+          <span class="w-4 h-4 rounded-full bg-[#D94854] border border-black/10" title="珊瑚红软提手"></span>
+          <span class="w-4 h-4 rounded-full bg-[#A8BCE2] border border-black/10" title="浅雾蓝翻盖"></span>
+          <span class="w-4 h-4 rounded-full bg-[#7A828C] border border-black/10" title="银灰生物钛内胆与CD纹扣"></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- 左侧：多视角交互展示台 + 实拍图裁切器 -->
+        <div class="lg:col-span-5 bg-studio-card border border-studio-border rounded-3xl p-4 sm:p-6 flex flex-col justify-between shadow-[0_2px_16px_rgba(26,26,29,0.03)]">
+          <div>
+            <!-- 5 个细节视图切换 Tabs -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-3 border-b border-studio-border">
+              <button type="button" data-view="1" onclick="switchDetailView(1)" class="view-tab shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-ink text-white transition-all">1. 整杯外观</button>
+              <button type="button" data-view="2" onclick="switchDetailView(2)" class="view-tab shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-bg text-studio-muted hover:text-studio-ink border border-studio-border transition-all">2. 拧盖与钛内胆</button>
+              <button type="button" data-view="3" onclick="switchDetailView(3)" class="view-tab shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-bg text-studio-muted hover:text-studio-ink border border-studio-border transition-all">3. CD纹转轴扣</button>
+              <button type="button" data-view="4" onclick="switchDetailView(4)" class="view-tab shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-bg text-studio-muted hover:text-studio-ink border border-studio-border transition-all">4. 提手弯折</button>
+              <button type="button" data-view="5" onclick="switchDetailView(5)" class="view-tab shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-bg text-studio-muted hover:text-studio-ink border border-studio-border transition-all">5. 硅胶底垫</button>
+            </div>
+
+            <!-- 视图模式与上传按钮 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="inline-flex rounded-xl bg-studio-bg p-0.5 border border-studio-border">
+                <button id="btn-render-svg" type="button" onclick="setViewDisplayMode('svg')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white text-studio-ink shadow-sm transition-all">
+                  工程矢量图
+                </button>
+                <button id="btn-render-photo" type="button" onclick="setViewDisplayMode('photo')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-studio-muted hover:text-studio-ink transition-all">
+                  实拍照片裁切
+                </button>
+              </div>
+
+              <label for="view-photo-input"
+                class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-ink text-white text-[11px] font-medium hover:bg-mat-metal transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                上传该视角实拍图
+              </label>
+              <input id="view-photo-input" type="file" accept="image/*" class="hidden" onchange="handleViewPhotoUpload(event)" />
+            </div>
+
+            <!-- 4:5 展示画框 -->
+            <div class="relative w-full aspect-[4/5] rounded-2xl border border-studio-border bg-studio-bg lab-grid-bg overflow-hidden flex items-center justify-center select-none">
+
+              <!-- SVG 矢量画层（5个视图切换） -->
+              <div id="svg-stage" class="w-full h-full flex items-center justify-center p-3">
+
+                <!-- 视图 1：整杯外观 -->
+                <svg id="svg-view-1" viewBox="0 0 320 430" class="view-svg w-full h-full max-h-[400px] drop-shadow-[0_14px_24px_rgba(26,26,29,0.14)]" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="v1YellowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#C98D26" />
+                      <stop offset="24%" stop-color="#E7AD3E" />
+                      <stop offset="52%" stop-color="#F2BF54" />
+                      <stop offset="82%" stop-color="#DF9E2F" />
+                      <stop offset="100%" stop-color="#B57B1C" />
+                    </linearGradient>
+                    <linearGradient id="v1LowerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#A6742F" />
+                      <stop offset="32%" stop-color="#D49A45" />
+                      <stop offset="68%" stop-color="#C48938" />
+                      <stop offset="100%" stop-color="#8A5C22" />
+                    </linearGradient>
+                    <linearGradient id="v1LidGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#4A3432" />
+                      <stop offset="38%" stop-color="#6B4F4C" />
+                      <stop offset="76%" stop-color="#5B413E" />
+                      <stop offset="100%" stop-color="#3E2A28" />
+                    </linearGradient>
+                    <linearGradient id="v1HandleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#B8323F" />
+                      <stop offset="50%" stop-color="#DE4F5C" />
+                      <stop offset="100%" stop-color="#A92C38" />
+                    </linearGradient>
+                    <pattern id="v1WhiteGrid" width="14" height="14" patternUnits="userSpaceOnUse">
+                      <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#FFFDF7" stroke-width="1.35" stroke-opacity="0.92" />
+                      <path d="M 14 1 L 1 1 1 14" fill="none" stroke="#8C5E14" stroke-width="0.6" stroke-opacity="0.22" />
+                    </pattern>
+                    <pattern id="v1Plaid" width="24" height="24" patternUnits="userSpaceOnUse">
+                      <rect x="3" y="0" width="5" height="24" fill="#5A3A28" fill-opacity="0.56" />
+                      <rect x="14" y="0" width="2" height="24" fill="#422618" fill-opacity="0.72" />
+                      <rect x="0" y="4" width="24" height="5" fill="#5A3A28" fill-opacity="0.52" />
+                      <rect x="0" y="15" width="24" height="2" fill="#422618" fill-opacity="0.68" />
+                    </pattern>
+                    <clipPath id="v1UpperClip">
+                      <path d="M 78 130 L 242 130 L 234 274 C 233 288 223 296 216 300 L 104 300 C 97 296 87 288 86 274 Z" />
+                    </clipPath>
+                    <clipPath id="v1LowerClip">
+                      <path d="M 104 298 L 216 298 L 208 394 C 207 404 188 410 160 410 C 132 410 113 404 112 394 Z" />
+                    </clipPath>
+                  </defs>
+                  <!-- 投影 -->
+                  <ellipse cx="160" cy="414" rx="68" ry="8" fill="#1A1A1D" fill-opacity="0.12" />
+                  <!-- 红色软提手 -->
+                  <path d="M 92 104 L 92 34 C 92 16 116 12 160 12 C 204 12 228 16 228 34 L 228 104" fill="none" stroke="url(#v1HandleGrad)" stroke-width="15" stroke-linecap="round" />
+                  <!-- 下部棕格纹收口 -->
+                  <g clip-path="url(#v1LowerClip)">
+                    <rect x="100" y="296" width="120" height="120" fill="url(#v1LowerGrad)" />
+                    <rect x="100" y="296" width="120" height="120" fill="url(#v1Plaid)" />
+                    <rect x="100" y="296" width="120" height="120" fill="url(#v1LowerGrad)" fill-opacity="0.2" />
+                    <!-- 底部防滑硅胶垫微露 -->
+                    <rect x="112" y="401" width="96" height="10" rx="5" fill="#4A3832" />
+                  </g>
+                  <!-- 台阶折线 -->
+                  <path d="M 104 299 Q 160 307 216 299" fill="none" stroke="#6E4618" stroke-width="2" stroke-opacity="0.35" />
+                  <!-- 明黄立体白格纹主杯身 -->
+                  <g clip-path="url(#v1UpperClip)">
+                    <rect x="74" y="128" width="172" height="176" fill="url(#v1YellowGrad)" />
+                    <rect x="74" y="128" width="172" height="176" fill="url(#v1WhiteGrid)" />
+                    <rect x="115" y="128" width="32" height="176" fill="#FFFFFF" fill-opacity="0.14" />
+                    <rect x="74" y="128" width="16" height="176" fill="#5A3A28" fill-opacity="0.14" />
+                    <rect x="228" y="128" width="18" height="176" fill="#5A3A28" fill-opacity="0.18" />
+                  </g>
+                  <!-- 杯口密封缝 -->
+                  <path d="M 78 130 Q 160 142 242 130 L 242 124 Q 160 136 78 124 Z" fill="#2E201E" />
+                  <!-- 棕色磨砂杯盖 -->
+                  <path d="M 74 96 L 246 96 L 243 125 Q 160 137 77 125 Z" fill="url(#v1LidGrad)" />
+                  <ellipse cx="160" cy="96" rx="86" ry="16" fill="#5B413E" stroke="#422E2C" stroke-width="1.2" />
+                  <ellipse cx="160" cy="96" rx="72" ry="11" fill="#46312F" />
+                  <!-- 浅蓝翻盖 -->
+                  <path d="M 72 95 C 72 91 78 88 86 88 L 146 90 C 152 90 154 94 153 98 L 145 108 C 143 111 139 112 134 112 L 88 110 C 81 110 75 107 72 103 Z" fill="#A8BCE2" stroke="#7F98C9" stroke-width="1" />
+                  <rect x="148" y="83" width="44" height="14" rx="4" fill="#B5C7EA" stroke="#7F98C9" stroke-width="1" />
+                  <!-- 提手连接与银色 CD 纹转轴扣 -->
+                  <rect x="220" y="89" width="18" height="32" rx="9" fill="url(#v1HandleGrad)" />
+                  <circle cx="235" cy="106" r="11" fill="#D4D8DF" stroke="#475569" stroke-width="1.2" />
+                  <circle cx="235" cy="106" r="7.5" fill="none" stroke="#64748B" stroke-width="0.6" />
+                  <circle cx="235" cy="106" r="4.5" fill="none" stroke="#64748B" stroke-width="0.6" />
+                  <circle cx="235" cy="106" r="1.5" fill="#475569" />
+                </svg>
+
+                <!-- 视图 2：拧盖与生物钛内胆 -->
+                <svg id="svg-view-2" viewBox="0 0 320 430" class="view-svg hidden w-full h-full max-h-[400px]" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="tiLinerGrad" cx="48%" cy="56%" r="55%">
+                      <stop offset="0%" stop-color="#B8BEC6" />
+                      <stop offset="45%" stop-color="#767D86" />
+                      <stop offset="82%" stop-color="#4B5159" />
+                      <stop offset="100%" stop-color="#353A40" />
+                    </radialGradient>
+                    <linearGradient id="v2ThreadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#6E524F" />
+                      <stop offset="40%" stop-color="#9A7874" />
+                      <stop offset="75%" stop-color="#846460" />
+                      <stop offset="100%" stop-color="#5B413E" />
+                    </linearGradient>
+                  </defs>
+                  <!-- 顶部提手示意 -->
+                  <path d="M 65 88 L 78 12 M 255 88 L 242 12" stroke="#D94854" stroke-width="18" stroke-linecap="round" />
+                  <!-- 杯盖主体 -->
+                  <path d="M 62 72 Q 160 52 258 72 L 254 116 Q 160 134 66 116 Z" fill="url(#v2ThreadGrad)" stroke="#4E3835" stroke-width="1.2" />
+                  <!-- 浅蓝翻盖 -->
+                  <rect x="122" y="54" width="76" height="44" rx="8" fill="#A8BCE2" stroke="#7A94C4" stroke-width="1.2" />
+                  <!-- 侧面白色警示贴纸 -->
+                  <path d="M 68 82 Q 96 92 120 94 L 118 118 Q 92 115 67 104 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+                  <line x1="74" y1="93" x2="112" y2="99" stroke="#334155" stroke-width="1.6" />
+                  <line x1="74" y1="100" x2="105" y2="105" stroke="#64748B" stroke-width="1.2" />
+                  <line x1="74" y1="108" x2="108" y2="112" stroke="#D94854" stroke-width="1.2" />
+                  <!-- 硅胶密封圈（卡其色） -->
+                  <path d="M 76 122 Q 160 140 244 122 L 244 132 Q 160 150 76 132 Z" fill="#B6A589" stroke="#8C7B60" stroke-width="1" />
+                  <!-- 棕色外螺纹段 -->
+                  <path d="M 78 134 Q 160 152 242 134 L 238 176 Q 160 194 82 176 Z" fill="url(#v2ThreadGrad)" stroke="#5B413E" stroke-width="1" />
+                  <path d="M 80 148 Q 160 166 240 148" fill="none" stroke="#4A3432" stroke-width="3" />
+                  <path d="M 82 162 Q 160 180 238 162" fill="none" stroke="#4A3432" stroke-width="3" />
+                  <!-- 下方杯身外壳（微俯视） -->
+                  <path d="M 52 250 L 268 250 L 240 412 Q 160 426 80 412 Z" fill="#E2A538" />
+                  <path d="M 52 250 L 268 250 L 240 412 Q 160 426 80 412 Z" fill="url(#v1WhiteGrid)" />
+                  <!-- 金属卷边杯口 + 生物钛哑光内胆 -->
+                  <ellipse cx="160" cy="252" rx="108" ry="82" fill="#D4D8DF" stroke="#64748B" stroke-width="3" />
+                  <ellipse cx="160" cy="252" rx="98" ry="73" fill="url(#tiLinerGrad)" />
+                  <!-- 钛内胆底部反光圆与水珠细节 -->
+                  <ellipse cx="160" cy="296" rx="46" ry="24" fill="#CBD5E1" fill-opacity="0.35" />
+                  <circle cx="105" cy="245" r="3" fill="#FFFFFF" fill-opacity="0.45" />
+                  <circle cx="212" cy="238" r="2.5" fill="#FFFFFF" fill-opacity="0.4" />
+                  <circle cx="222" cy="256" r="3.5" fill="#FFFFFF" fill-opacity="0.35" />
+                  <!-- 白色食品级吸管 -->
+                  <rect x="150" y="176" width="20" height="142" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+                  <rect x="153" y="176" width="5" height="142" fill="#FFFFFF" />
+                  <!-- 标注文字 -->
+                  <g font-family="JetBrains Mono, Noto Sans SC, sans-serif" font-size="10" fill="#1A1A1D">
+                    <text x="14" y="132" font-weight="600">硅胶密封圈</text>
+                    <text x="14" y="162" font-weight="600">PP 外螺纹</text>
+                    <text x="196" y="218" fill="#FFFFFF" font-weight="600">白色 PP 吸管</text>
+                    <text x="180" y="310" fill="#FFFFFF" font-weight="600">生物钛哑光内胆</text>
+                  </g>
+                </svg>
+
+                <!-- 视图 3：CD纹金属转轴扣特写 -->
+                <svg id="svg-view-3" viewBox="0 0 320 430" class="view-svg hidden w-full h-full max-h-[400px]" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="cdChamfer" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FFFFFF" />
+                      <stop offset="30%" stop-color="#94A3B8" />
+                      <stop offset="65%" stop-color="#F1F5F9" />
+                      <stop offset="100%" stop-color="#334155" />
+                    </linearGradient>
+                    <linearGradient id="cdSheen1" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7" />
+                      <stop offset="48%" stop-color="#64748B" stop-opacity="0.2" />
+                      <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.65" />
+                      <stop offset="100%" stop-color="#334155" stop-opacity="0.45" />
+                    </linearGradient>
+                    <clipPath id="cdFaceClip">
+                      <circle cx="176" cy="215" r="76" />
+                    </clipPath>
+                  </defs>
+                  <!-- 背景：杯身与棕色杯盖局部 -->
+                  <rect x="0" y="250" width="320" height="180" fill="#E2A538" />
+                  <rect x="0" y="250" width="320" height="180" fill="url(#v1WhiteGrid)" />
+                  <path d="M 0 120 Q 160 95 320 120 L 320 262 Q 160 288 0 262 Z" fill="#5B413E" />
+                  <!-- 红色磨砂软质提手斜向包覆 -->
+                  <path d="M -20 48 L 210 154 C 248 174 260 218 238 254 C 216 290 170 302 132 280 L -20 175 Z" fill="#D94854" stroke="#B2323D" stroke-width="2" />
+                  <!-- 提手表面微细磨砂噪点示意 -->
+                  <circle cx="65" cy="140" r="1.2" fill="#FFFFFF" fill-opacity="0.25" />
+                  <circle cx="92" cy="162" r="1.2" fill="#000000" fill-opacity="0.15" />
+                  <circle cx="112" cy="186" r="1.2" fill="#FFFFFF" fill-opacity="0.22" />
+                  <!-- 金属转轴外圈高亮倒角 -->
+                  <circle cx="176" cy="215" r="88" fill="url(#cdChamfer)" stroke="#334155" stroke-width="2" />
+                  <!-- 同心圆 CNC CD 纹表面 -->
+                  <g clip-path="url(#cdFaceClip)">
+                    <circle cx="176" cy="215" r="76" fill="#CBD5E1" />
+                    <!-- 高精度同心车削纹理环 -->
+                    <g fill="none" stroke="#475569" stroke-opacity="0.65" stroke-width="1.15">
+                      <circle cx="176" cy="215" r="72" /><circle cx="176" cy="215" r="68" /><circle cx="176" cy="215" r="64" />
+                      <circle cx="176" cy="215" r="60" /><circle cx="176" cy="215" r="56" /><circle cx="176" cy="215" r="52" />
+                      <circle cx="176" cy="215" r="48" /><circle cx="176" cy="215" r="44" /><circle cx="176" cy="215" r="40" />
+                      <circle cx="176" cy="215" r="36" /><circle cx="176" cy="215" r="32" /><circle cx="176" cy="215" r="28" />
+                      <circle cx="176" cy="215" r="24" /><circle cx="176" cy="215" r="20" /><circle cx="176" cy="215" r="16" />
+                      <circle cx="176" cy="215" r="12" /><circle cx="176" cy="215" r="8" /><circle cx="176" cy="215" r="4" />
+                    </g>
+                    <!-- 各向异性放射状高光扇形 -->
+                    <path d="M 176 215 L 120 130 L 175 130 Z" fill="#FFFFFF" fill-opacity="0.58" />
+                    <path d="M 176 215 L 235 300 L 178 300 Z" fill="#FFFFFF" fill-opacity="0.52" />
+                    <path d="M 176 215 L 265 165 L 265 215 Z" fill="#1E293B" fill-opacity="0.28" />
+                    <path d="M 176 215 L 88 265 L 88 215 Z" fill="#1E293B" fill-opacity="0.28" />
+                    <circle cx="176" cy="215" r="76" fill="url(#cdSheen1)" />
+                  </g>
+                  <!-- 工艺标注引导线 -->
+                  <g font-family="JetBrains Mono, Noto Sans SC, sans-serif" font-size="10.5" fill="#1A1A1D">
+                    <line x1="215" y1="145" x2="242" y2="95" stroke="#1A1A1D" stroke-width="1" />
+                    <rect x="148" y="64" width="156" height="28" rx="6" fill="#FFFFFF" fill-opacity="0.92" stroke="#E6E4DD" />
+                    <text x="158" y="82" font-weight="600">CNC 同心圆 CD 纹 + 倒角</text>
+
+                    <rect x="20" y="346" width="166" height="28" rx="6" fill="#FFFFFF" fill-opacity="0.92" stroke="#E6E4DD" />
+                    <text x="30" y="364" font-weight="600">3D UV 立体白格纹外壳</text>
+                  </g>
+                </svg>
+
+                <!-- 视图 4：软质提手弯折特写 -->
+                <svg id="svg-view-4" viewBox="0 0 320 430" class="view-svg hidden w-full h-full max-h-[400px]" xmlns="http://www.w3.org/2000/svg">
+                  <!-- 下方棕色杯盖顶视 -->
+                  <circle cx="215" cy="285" r="128" fill="#6B4F4C" stroke="#4A3432" stroke-width="3" />
+                  <circle cx="215" cy="285" r="110" fill="#8C6E6A" />
+                  <!-- 浅蓝翻盖 + 圆形防漏透气硅胶塞孔 -->
+                  <rect x="112" y="205" width="178" height="128" rx="16" fill="#B5C7EA" stroke="#7F98C9" stroke-width="1.5" />
+                  <circle cx="164" cy="268" r="11" fill="#7D6857" stroke="#5B413E" stroke-width="1.2" />
+                  <!-- 铰链扣结构 -->
+                  <rect x="206" y="226" width="84" height="84" rx="8" fill="#6B4F4C" />
+                  <rect x="218" y="238" width="60" height="60" rx="6" fill="#C4D4F2" />
+                  <rect x="254" y="238" width="16" height="60" rx="4" fill="#A8BCE2" stroke="#7F98C9" />
+                  <!-- 大幅度 S 形弯曲的珊瑚红软质提手 -->
+                  <path d="M 192 390 C 165 340 156 268 128 214 C 102 164 42 152 24 108 C 8 68 48 36 86 64 C 122 90 144 148 188 164 C 228 178 262 156 286 178"
+                        fill="none" stroke="#D94854" stroke-width="26" stroke-linecap="round" />
+                  <path d="M 192 390 C 165 340 156 268 128 214 C 102 164 42 152 24 108 C 8 68 48 36 86 64 C 122 90 144 148 188 164 C 228 178 262 156 286 178"
+                        fill="none" stroke="#F06B76" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" />
+                  <!-- 底部金属转轴侧面 -->
+                  <ellipse cx="192" cy="390" rx="18" ry="10" fill="#CBD5E1" stroke="#475569" stroke-width="1.5" />
+                  <!-- 工程标注 -->
+                  <g font-family="JetBrains Mono, Noto Sans SC, sans-serif" font-size="10.5" fill="#1A1A1D">
+                    <rect x="132" y="34" width="170" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#E6E4DD" />
+                    <text x="142" y="52" font-weight="600" fill="#D94854">TPE / 硅胶高弹软提手</text>
+                    <text x="142" y="68" font-size="9.5" fill="#52525B">大幅度弯折回弹 · 模内雾面</text>
+
+                    <rect x="18" y="328" width="136" height="40" rx="8" fill="#FFFFFF" fill-opacity="0.94" stroke="#E6E4DD" />
+                    <text x="28" y="345" font-weight="600">硅胶防漏塞 &amp; 翻盖</text>
+                    <text x="28" y="360" font-size="9.5" fill="#52525B">透气平衡气压防喷溅</text>
+                  </g>
+                </svg>
+
+                <!-- 视图 5：杯底防滑硅胶垫特写 -->
+                <svg id="svg-view-5" viewBox="0 0 320 430" class="view-svg hidden w-full h-full max-h-[400px]" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <path id="topArcText" d="M 55 215 A 105 105 0 0 1 265 215" />
+                    <path id="bottomArcText" d="M 265 215 A 105 105 0 0 1 55 215" />
+                  </defs>
+                  <!-- 黄色金属收口底圈 -->
+                  <circle cx="160" cy="215" r="134" fill="#E2A538" stroke="#C28622" stroke-width="3" />
+                  <!-- 深棕防滑硅胶底垫 -->
+                  <circle cx="160" cy="215" r="118" fill="#61524B" stroke="#473B35" stroke-width="2" />
+                  <!-- 模内凹槽环 -->
+                  <circle cx="160" cy="215" r="95" fill="none" stroke="#473B35" stroke-width="2" />
+                  <circle cx="160" cy="215" r="80" fill="none" stroke="#8C7B72" stroke-width="10" stroke-dasharray="2 5.2" />
+                  <!-- 内圆平滑雾面 -->
+                  <circle cx="160" cy="215" r="68" fill="#5A4B44" />
+                  <!-- 环形凹凸浮雕铭文 -->
+                  <text font-family="JetBrains Mono, sans-serif" font-size="9.5" font-weight="600" fill="#8C7B72" letter-spacing="1.2">
+                    <textPath href="#topArcText" startOffset="50%" text-anchor="middle">REAL BIOLOGICAL TITANIUM</textPath>
+                  </text>
+                  <text font-family="JetBrains Mono, sans-serif" font-size="8.8" font-weight="600" fill="#8C7B72" letter-spacing="0.8">
+                    <textPath href="#bottomArcText" startOffset="50%" text-anchor="middle">LIFE IS MORE TASTY WITH BEDDYPOP</textPath>
+                  </text>
+                  <!-- 中心浮雕品牌与指针图标 -->
+                  <text x="160" y="196" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#8E7E75" letter-spacing="1.5">BEDDYBEAR</text>
+                  <line x1="112" y1="216" x2="208" y2="216" stroke="#A6968D" stroke-width="1.5" />
+                  <circle cx="160" cy="216" r="5" fill="#5A4B44" stroke="#A6968D" stroke-width="1.5" />
+                  <text x="160" y="242" text-anchor="middle" font-family="JetBrains Mono, sans-serif" font-size="8" fill="#9E8E85">www.beddybear.cn</text>
+                  <text x="160" y="255" text-anchor="middle" font-family="JetBrains Mono, sans-serif" font-size="7.5" fill="#9E8E85">TEL: 400-050-7708</text>
+                  <!-- 底部说明标签 -->
+                  <rect x="34" y="368" width="252" height="36" rx="10" fill="#FFFFFF" fill-opacity="0.94" stroke="#E6E4DD" />
+                  <text x="160" y="384" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="10.5" font-weight="600" fill="#1A1A1D">软质硅胶底垫 · 模内咬花与浮雕铭文</text>
+                  <text x="160" y="397" text-anchor="middle" font-family="JetBrains Mono, sans-serif" font-size="9" fill="#52525B">印证内部采用生物钛内胆 (BIOLOGICAL TITANIUM)</text>
+                </svg>
+              </div>
+
+              <!-- 实拍照片裁切画层（每视角独立保存） -->
+              <div id="photo-stage" class="hidden absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden bg-studio-ink/5">
+                <div id="photo-placeholder" class="text-center px-6">
+                  <div class="w-11 h-11 mx-auto rounded-2xl bg-white border border-studio-border flex items-center justify-center text-studio-muted mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                  <p class="text-sm font-semibold text-studio-ink">当前视角尚未上传实拍图</p>
+                  <p class="text-xs text-studio-subtle mt-1 leading-relaxed">点击上方「上传该视角实拍图」，即可将您的水杯原图载入此视角并进行缩放、平移裁切。</p>
+                  <button type="button" onclick="document.getElementById('view-photo-input').click()"
+                    class="mt-3.5 px-4 py-2 rounded-xl bg-studio-ink text-white text-xs font-medium hover:bg-mat-metal transition-colors">
+                    选择本地照片
+                  </button>
+                </div>
+                <img id="stage-photo-img" src="" alt="视角实拍图" class="hidden max-w-none origin-center pointer-events-none select-none" />
+                <div id="stage-crop-frame" class="hidden pointer-events-none absolute inset-3 border border-dashed border-white/75 rounded-xl shadow-[0_0_0_9999px_rgba(26,26,29,0.2)]">
+                  <span id="crop-view-tag" class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/60 text-white font-mono text-[10px]">VIEW 01 · CROP</span>
+                </div>
+              </div>
+
+              <!-- 1~8 号热点层（在视图1「整杯外观」下显示，可开关） -->
+              <div id="hotspots-layer" class="absolute inset-0 pointer-events-none">
+                <button type="button" data-part="1" onclick="selectPart(1)" style="top: 50%; left: 48%;" class="hotspot-btn pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-mat-metal text-white font-mono text-[11px] font-bold border-2 border-white shadow-md flex items-center justify-center transition-transform hover:scale-115" title="1. 金属杯身外壳">1</button>
+                <button type="button" data-part="2" onclick="selectPart(2)" style="top: 42%; left: 64%;" class="hotspot-btn pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-mat-metal text-white font-mono text-[11px] font-bold border-2 border-white shadow-md flex items-center justify-center transition-transform hover:scale-115" title="2. 生物钛内胆">2</button>
+                <button type="button" data-part="3" onclick="selectPart(3)" style="top: 25%; left: 74%;" class="hotspot-btn pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-mat-metal text-white font-mono text-[11px] font-bold border-2 border-white shadow-md flex items-center justify-center transition-transform hover:scale-115" title="3. 提手转轴金属扣（CD纹）">3</button>
+                <button type="button" data-part="4" onclick="selectPart(4)" style="top: 23%; left: 36%;" class="hotspot-btn pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-mat-plastic text-white font-mono text-[11px] font-bold border-2 border-white shadow-md flex items-center justify-center transition-transform hover:scale-115" title="4. 杯盖主体、浅蓝翻盖与外螺纹">4</button>
+                <button type="button" data-part="5" onclick="selectPart(5)" style="top: 63%; left: 50%;" class="hotspot-btn pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-mat-plastic text-white font-mono text-[11px] font-bold border-2 border-white shadow-md flex items-center justify-center transition-transform hover:scale-115" title="5. 内置白色吸管">5</button>
+                <button type="button" data-part="6" onclick="selectPart(6)" style="top: 8%; left: 50%;" class="hotspot-btn pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-mat-plastic text-white font-mono text-[11px] font-bold border-2 border-white shadow-md flex items-center justify-center transition-transform hover:scale-115" title="6. 红色软质高弹提手">6</button>
+                <button type="button" data-part="7" onclick="selectPart(7)" style="top: 30%; left: 29%;" class="hotspot-btn pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-mat-plastic text-white font-mono text-[11px] font-bold border-2 border-white shadow-md flex items-center justify-center transition-transform hover:scale-115" title="7. 杯盖螺纹密封圈与防漏塞">7</button>
+                <button type="button" data-part="8" onclick="selectPart(8)" style="top: 93%; left: 50%;" class="hotspot-btn pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-mat-plastic text-white font-mono text-[11px] font-bold border-2 border-white shadow-md flex items-center justify-center transition-transform hover:scale-115" title="8. 杯底防滑硅胶垫">8</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 实拍图裁切控制栏（上传后自动展开） -->
+          <div id="crop-toolbar" class="hidden mt-4 p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-studio-ink">当前视角实拍裁切控制</span>
+              <button type="button" onclick="resetCurrentCrop()" class="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-studio-border text-studio-muted hover:text-studio-ink">重置</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <div class="flex justify-between text-[10px] font-mono text-studio-subtle mb-1"><span>缩放</span><span id="crop-zoom-val">120%</span></div>
+                <input id="crop-zoom" type="range" min="60" max="280" value="120" oninput="applyCurrentCrop()" class="w-full studio-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-mono text-studio-subtle mb-1"><span>水平 X</span><span id="crop-x-val">0</span></div>
+                <input id="crop-x" type="range" min="-180" max="180" value="0" oninput="applyCurrentCrop()" class="w-full studio-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] font-mono text-studio-subtle mb-1"><span>垂直 Y</span><span id="crop-y-val">0</span></div>
+                <input id="crop-y" type="range" min="-180" max="180" value="0" oninput="applyCurrentCrop()" class="w-full studio-slider" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 热点图例 -->
+          <div class="mt-3 flex items-center justify-between text-[11px] text-studio-subtle px-1">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-mat-metal"></span> 1–3 金属类</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-mat-plastic"></span> 4–8 塑料/弹性体类</span>
+            </div>
+            <span class="font-mono">8 PARTS ANATOMY</span>
+          </div>
+        </div>
+
+        <!-- 右侧：8 部件 CMF 拆解详情卡 -->
+        <div class="lg:col-span-7 bg-studio-card border border-studio-border rounded-3xl p-5 sm:p-7 flex flex-col justify-between shadow-[0_2px_16px_rgba(26,26,29,0.03)]">
+          <div>
+            <!-- 8 部件快捷切换网格 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pb-5 border-b border-studio-border">
+              <button type="button" data-part-btn="1" onclick="selectPart(1)" class="part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all">
+                <span class="font-mono text-[10px] opacity-70 block">01 · 金属</span>杯身外壳
+              </button>
+              <button type="button" data-part-btn="2" onclick="selectPart(2)" class="part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all">
+                <span class="font-mono text-[10px] opacity-70 block">02 · 金属</span>生物钛内胆
+              </button>
+              <button type="button" data-part-btn="3" onclick="selectPart(3)" class="part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all">
+                <span class="font-mono text-[10px] opacity-70 block">03 · 金属</span>CD纹转轴扣
+              </button>
+              <button type="button" data-part-btn="4" onclick="selectPart(4)" class="part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all">
+                <span class="font-mono text-[10px] opacity-70 block">04 · 塑料</span>杯盖/翻盖/螺纹
+              </button>
+              <button type="button" data-part-btn="5" onclick="selectPart(5)" class="part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all">
+                <span class="font-mono text-[10px] opacity-70 block">05 · 塑料</span>内置白色吸管
+              </button>
+              <button type="button" data-part-btn="6" onclick="selectPart(6)" class="part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all">
+                <span class="font-mono text-[10px] opacity-70 block">06 · 弹性体</span>软质高弹提手
+              </button>
+              <button type="button" data-part-btn="7" onclick="selectPart(7)" class="part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all">
+                <span class="font-mono text-[10px] opacity-70 block">07 · 弹性体</span>密封圈与防漏塞
+              </button>
+              <button type="button" data-part-btn="8" onclick="selectPart(8)" class="part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all">
+                <span class="font-mono text-[10px] opacity-70 block">08 · 弹性体</span>防滑硅胶底垫
+              </button>
+            </div>
+
+            <!-- 动态详情渲染容器 -->
+            <div id="part-detail-body" class="mt-5 space-y-5">
+              <!-- JS 填充 -->
+            </div>
+          </div>
+
+          <!-- 底部跳转至关联特写视角提示 -->
+          <div class="mt-6 pt-4 border-t border-studio-border flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-studio-muted">
+              <strong class="text-studio-ink">实拍验证：</strong>杯底铭文确认内部为生物钛内胆，转轴扣为 CNC 同心圆 CD 纹，提手为高弹软质 TPE/硅胶。
+            </p>
+            <button id="btn-jump-view" type="button" onclick="jumpToRecommendedView()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border text-xs font-medium text-studio-ink hover:border-studio-ink transition-colors">
+              <span>切换至该部件特写视角</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块二：水杯细节 ↔ 四大材料体系精准映射表 ==================== -->
+    <section id="material-mapping" class="scroll-mt-24">
+      <div class="mb-6">
+        <p class="text-xs font-mono uppercase tracking-widest text-mat-metal font-semibold mb-1.5">02 / Tumbler-to-Taxonomy Mapping</p>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-studio-ink">水杯细节 ↔ 四大材料体系精准映射表</h2>
+        <p class="mt-1.5 text-sm text-studio-muted">清晰交代这款 BEDDYBEAR 保温杯覆盖了任务 6 四大材料中的哪些维度，以及未覆盖材料如何通过下方行业/科研矩阵闭环补齐。</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 映射 1：金属 -->
+        <div class="bg-studio-card border border-studio-border rounded-3xl p-5 flex flex-col justify-between shadow-[0_2px_12px_rgba(26,26,29,0.02)] border-t-4 border-t-mat-metal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-mat-metal text-white text-xs font-mono font-semibold">金属 Metal</span>
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                ✔ 核心覆盖
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-studio-ink mb-2">本水杯包含 3 处金属部件：</p>
+            <ul class="space-y-2 text-xs text-studio-muted leading-relaxed">
+              <li class="flex gap-1.5"><span class="text-mat-metal font-bold">·</span><span><strong>外壳不锈钢：</strong>哑光静电喷粉 + 3D 圆柱 UV 立体白格纹。</span></li>
+              <li class="flex gap-1.5"><span class="text-mat-metal font-bold">·</span><span><strong>生物钛内胆：</strong>拉伸成型 + 电解抛光/内壁哑光精整。</span></li>
+              <li class="flex gap-1.5"><span class="text-mat-metal font-bold">·</span><span><strong>转轴金属扣：</strong>CNC 精密车削同心圆 CD 纹 + 边缘高亮倒角。</span></li>
+            </ul>
+          </div>
+          <a href="#materials-matrix" onclick="filterMaterials('metal')" class="mt-4 pt-3 border-t border-studio-border text-[11px] font-mono text-mat-metal font-semibold hover:underline flex items-center justify-between">
+            <span>对标：MacBook M3 &amp; 液态金属</span><span>→</span>
+          </a>
+        </div>
+
+        <!-- 映射 2：塑料与弹性体 -->
+        <div class="bg-studio-card border border-studio-border rounded-3xl p-5 flex flex-col justify-between shadow-[0_2px_12px_rgba(26,26,29,0.02)] border-t-4 border-t-mat-plastic">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-mat-plastic text-white text-xs font-mono font-semibold">塑料/弹性体 Plastic</span>
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                ✔ 核心覆盖
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-studio-ink mb-2">本水杯包含 5 处硬/软高分子部件：</p>
+            <ul class="space-y-2 text-xs text-studio-muted leading-relaxed">
+              <li class="flex gap-1.5"><span class="text-mat-plastic font-bold">·</span><span><strong>硬质 PP 盖/翻盖/吸管：</strong>模具晒纹免喷漆直接成型，兼顾食品安全与耐刮。</span></li>
+              <li class="flex gap-1.5"><span class="text-mat-plastic font-bold">·</span><span><strong>软质 TPE/硅胶提手：</strong>模内雾面蚀纹 + 手感处理，高弹弯折防粘灰。</span></li>
+              <li class="flex gap-1.5"><span class="text-mat-plastic font-bold">·</span><span><strong>密封圈与防滑底垫：</strong>模压成型 + 放射刻度与凹凸浮雕品牌铭文。</span></li>
+            </ul>
+          </div>
+          <a href="#materials-matrix" onclick="filterMaterials('plastic')" class="mt-4 pt-3 border-t border-studio-border text-[11px] font-mono text-mat-plastic font-semibold hover:underline flex items-center justify-between">
+            <span>对标：PP 保险杠 &amp; APP 等离子</span><span>→</span>
+          </a>
+        </div>
+
+        <!-- 映射 3：陶瓷 -->
+        <div class="bg-studio-card border border-studio-border rounded-3xl p-5 flex flex-col justify-between shadow-[0_2px_12px_rgba(26,26,29,0.02)] border-t-4 border-t-mat-ceramic">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-mat-ceramic text-white text-xs font-mono font-semibold">陶瓷 Ceramic</span>
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-studio-muted bg-studio-bg border border-studio-border px-2 py-0.5 rounded-full">
+                ○ 矩阵补齐
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-studio-ink mb-2">本水杯未采用 · 技术路线对比：</p>
+            <p class="text-xs text-studio-muted leading-relaxed">
+              市面上部分高端保温杯采用<strong>「陶瓷覆层内胆」</strong>（解决咖啡/茶渍残留），而本款 BEDDYBEAR 选择了更轻、无涂层剥落风险的<strong>「生物钛内胆」</strong>路线。陶瓷体系由下方行业与科研标杆完整补齐。
+            </p>
+          </div>
+          <a href="#materials-matrix" onclick="filterMaterials('ceramic')" class="mt-4 pt-3 border-t border-studio-border text-[11px] font-mono text-mat-ceramic font-semibold hover:underline flex items-center justify-between">
+            <span>对标：Rado 等离子表壳 &amp; 光子色</span><span>→</span>
+          </a>
+        </div>
+
+        <!-- 映射 4：复合材料 -->
+        <div class="bg-studio-card border border-studio-border rounded-3xl p-5 flex flex-col justify-between shadow-[0_2px_12px_rgba(26,26,29,0.02)] border-t-4 border-t-mat-composite">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-mat-composite text-white text-xs font-mono font-semibold">复合材料 Composite</span>
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-studio-muted bg-studio-bg border border-studio-border px-2 py-0.5 rounded-full">
+                ○ 矩阵补齐
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-studio-ink mb-2">本水杯未采用 · 场景边界说明：</p>
+            <p class="text-xs text-studio-muted leading-relaxed">
+              日常消费级饮水器具极少使用高成本的碳纤维增强复合材料结构件（多用于航空、专业无人机与高端运动装备）。复合材料体系由下方 DJI 碳纤维机臂与纳米颗粒光固化前沿研究补齐。
+            </p>
+          </div>
+          <a href="#materials-matrix" onclick="filterMaterials('composite')" class="mt-4 pt-3 border-t border-studio-border text-[11px] font-mono text-mat-composite font-semibold hover:underline flex items-center justify-between">
+            <span>对标：DJI 碳纤机臂 &amp; DLP 结构色</span><span>→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块三：四大材料行业与科研对标矩阵 ==================== -->
+    <section id="materials-matrix" class="scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-mat-composite font-semibold mb-1.5">03 / Industry &amp; Research Matrix</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-studio-ink">四大材料行业与科研对标矩阵（8 组完整案例）</h2>
+          <p class="mt-1.5 text-sm text-studio-muted">完整保留 Yishan 作业中的 4 组行业产品 CMF 分析与 4 篇顶刊科研探索，并建立与实拍水杯案例的工艺呼应。</p>
+        </div>
+
+        <!-- 分类筛选栏 -->
+        <div class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-studio-border self-start md:self-auto">
+          <button type="button" onclick="filterMaterials('all')" data-filter="all" class="mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-ink text-white transition-all">全部 (4)</button>
+          <button type="button" onclick="filterMaterials('metal')" data-filter="metal" class="mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium text-studio-muted hover:text-studio-ink transition-all">金属</button>
+          <button type="button" onclick="filterMaterials('plastic')" data-filter="plastic" class="mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium text-studio-muted hover:text-studio-ink transition-all">塑料</button>
+          <button type="button" onclick="filterMaterials('ceramic')" data-filter="ceramic" class="mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium text-studio-muted hover:text-studio-ink transition-all">陶瓷</button>
+          <button type="button" onclick="filterMaterials('composite')" data-filter="composite" class="mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium text-studio-muted hover:text-studio-ink transition-all">复合材料</button>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <!-- 1. 金属 Metal -->
+        <article data-category="metal" class="material-card bg-studio-card border border-studio-border rounded-3xl p-6 sm:p-8 shadow-[0_2px_16px_rgba(26,26,29,0.03)]">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-studio-border">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-mat-metal text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+              <div>
+                <h3 class="text-xl font-bold text-studio-ink">金属 <span class="font-mono text-sm font-normal text-studio-subtle ml-1">METAL</span></h3>
+                <p class="text-xs text-studio-subtle">呼应水杯：不锈钢 UV 涂层 + 生物钛内胆 + CNC CD 纹金属扣</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-mat-metal/10 text-mat-metal border border-mat-metal/20 text-xs font-mono font-semibold">呼应水杯部件 01–03</span>
+              <span class="px-2.5 py-1 rounded-lg bg-studio-ink text-white text-xs font-mono">SCI 1区 · IF 38.0</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 space-y-3.5">
+              <div class="text-xs font-mono uppercase tracking-wider text-studio-subtle font-semibold">① 行业产品 CMF 分析</div>
+              <div class="p-4 rounded-2xl bg-studio-bg/75 border border-studio-border space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-studio-ink">MacBook Air M3 午夜色铝合金外壳</span>
+                  <span class="w-4 h-4 rounded-full bg-[#242C3D] border border-black/20"></span>
+                </div>
+                <p class="text-xs text-studio-muted leading-relaxed">
+                  <strong>C：</strong>深色外观与金属反光结合，形成简洁克制的视觉效果；指纹与磨损会影响表面颜色一致性。<br>
+                  <strong>M：</strong>铝制一体式外壳兼顾轻量化与结构刚性。<br>
+                  <strong>F：</strong>重点分析表面均匀度、触感，以及防指纹效果与长期磨损之间的关系。
+                </p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-mat-metal/8 border border-mat-metal/20 text-xs text-studio-muted leading-relaxed">
+                <strong class="text-mat-metal">水杯工艺呼应：</strong>MacBook 依靠阳极氧化封孔保留金属裸感并抑指纹；水杯则在同一产品上组合了<strong>喷粉+3D UV 全遮盖</strong>（外壳）、<strong>电解哑光</strong>（生物钛内胆）与<strong>CNC 同心圆 CD 纹</strong>（转轴扣）三种金属表面路径。
+              </div>
+            </div>
+
+            <div class="lg:col-span-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-studio-subtle font-semibold mb-3.5">② 对应后处理工艺流程</div>
+              <div class="p-4 rounded-2xl bg-white border border-studio-border space-y-3">
+                <p class="text-xs font-semibold text-studio-ink">铝外壳阳极氧化与改进封孔链路</p>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">铝外壳表面处理</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">阳极氧化（形成表面氧化层）</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-mat-metal text-white font-medium">改进的阳极氧化封孔工艺</span>
+                </div>
+                <p class="text-xs text-studio-subtle leading-relaxed pt-2 border-t border-studio-border">
+                  苹果官方明确说明，午夜色采用改进的阳极氧化封孔工艺，通过封闭氧化膜微孔来显著减少日常握持后的指纹残留。
+                </p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col justify-between p-5 rounded-2xl bg-slate-50 border border-mat-metal/20">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-mono uppercase tracking-wider text-mat-metal font-semibold">③ 科研前沿探索</span>
+                  <span class="px-2 py-0.5 rounded-md bg-mat-metal text-white font-mono text-[10px] font-semibold">Nature Materials (2026)</span>
+                </div>
+                <h4 class="text-sm font-bold text-studio-ink leading-snug mb-2">液态金属互连实现高密度可拉伸电子</h4>
+                <p class="text-xs text-studio-muted leading-relaxed">
+                  将精细图案化的液态金属互连与高性能单晶硅像素集成于超薄弹性体基底，实现最高 <strong>81% 填充率</strong> 与 <strong>100% 双轴可拉伸性</strong>，构建了可调焦仿生视觉系统与贴肤无透镜成像系统。
+                </p>
+                <p class="mt-2.5 text-xs text-studio-muted bg-white rounded-xl p-2.5 border border-studio-border leading-relaxed">
+                  <strong>材料设计价值：</strong>利用金属导电性与液态形变能力使电子器件适应曲面与拉伸状态，赋能贴肤传感器与柔性人机界面。
+                </p>
+              </div>
+              <a href="https://www.nature.com/articles/s41563-026-02627-1" target="_blank" rel="noopener noreferrer"
+                class="mt-4 inline-flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-mat-metal/25 text-[11px] font-mono text-mat-metal hover:bg-mat-metal hover:text-white transition-colors">
+                <span class="truncate">nature.com/articles/s41563-026-02627-1</span>
+                <span class="ml-2 shrink-0">↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. 塑料 Plastic -->
+        <article data-category="plastic" class="material-card bg-studio-card border border-studio-border rounded-3xl p-6 sm:p-8 shadow-[0_2px_16px_rgba(26,26,29,0.03)]">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-studio-border">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-mat-plastic text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+              <div>
+                <h3 class="text-xl font-bold text-studio-ink">塑料 <span class="font-mono text-sm font-normal text-studio-subtle ml-1">PLASTIC &amp; ELASTOMER</span></h3>
+                <p class="text-xs text-studio-subtle">呼应水杯：免喷漆晒纹 PP 杯盖/吸管 vs 软质硅胶/TPE 提手与防滑底垫</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-mat-plastic/10 text-mat-plastic border border-mat-plastic/20 text-xs font-mono font-semibold">呼应水杯部件 04–08</span>
+              <span class="px-2.5 py-1 rounded-lg bg-studio-ink text-white text-xs font-mono">SCI 3区 · IF 3.6</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 space-y-3.5">
+              <div class="text-xs font-mono uppercase tracking-wider text-studio-subtle font-semibold">① 行业产品 CMF 分析</div>
+              <div class="p-4 rounded-2xl bg-studio-bg/75 border border-studio-border space-y-2">
+                <span class="text-sm font-bold text-studio-ink block">PP（聚丙烯）汽车保险杠</span>
+                <p class="text-xs text-studio-muted leading-relaxed">
+                  塑料便于注塑实现复杂造型；涂装后可与金属车身形成统一视觉。重点研究<strong>漆膜附着、色差、橘皮、接缝和耐候性</strong>。
+                </p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-mat-plastic/8 border border-mat-plastic/20 text-xs text-studio-muted leading-relaxed">
+                <strong class="text-mat-plastic">水杯工艺呼应：</strong>同样是 PP 材质，保险杠追求与金属车身同色高光而采用复杂遮蔽喷涂；水杯食品级 PP 杯盖则采用<strong>模具晒纹免喷漆</strong>以杜绝掉漆风险，并搭配<strong>软质 TPE/硅胶</strong>实现弯折提手与浮雕防滑底垫。
+              </div>
+            </div>
+
+            <div class="lg:col-span-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-studio-subtle font-semibold mb-3.5">② 对应后处理工艺流程</div>
+              <div class="p-4 rounded-2xl bg-white border border-studio-border space-y-3">
+                <p class="text-xs font-semibold text-studio-ink">双色 PP 保险杠涂装与装配链路</p>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-ink text-white font-medium">整件喷黑</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">手工遮蔽需保留黑色区域</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-mat-plastic text-white font-medium">机器人喷第二种颜色</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">装配另行喷涂的小件</span>
+                </div>
+                <p class="text-xs text-studio-subtle leading-relaxed pt-2 border-t border-studio-border">
+                  PP 属于非极性塑料，传统工艺高度依赖底漆提升漆膜附着力，存在成本高、环境负荷大与能耗痛点。
+                </p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col justify-between p-5 rounded-2xl bg-rose-50/50 border border-mat-plastic/20">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-mono uppercase tracking-wider text-mat-plastic font-semibold">③ 科研前沿探索</span>
+                  <span class="px-2 py-0.5 rounded-md bg-mat-plastic text-white font-mono text-[10px] font-semibold">Wiley · 工程技术 3区</span>
+                </div>
+                <h4 class="text-sm font-bold text-studio-ink leading-snug mb-2">大气压等离子体（APP）表面处理改善 PP 喷漆附着</h4>
+                <p class="text-xs text-studio-muted leading-relaxed">
+                  针对传统底漆成本高、环保差及消耗化石燃料的缺点，考察大气压等离子体（APP）处理对聚丙烯（PP）表面的化学与物理改性机制，对比使用或不使用底漆的涂装表现。
+                </p>
+                <p class="mt-2.5 text-xs text-studio-muted bg-white rounded-xl p-2.5 border border-studio-border leading-relaxed">
+                  <strong>核心评价：</strong>减少底漆工序后能否保持红色外观与耐久性——重点验证<strong>接触角、附着力、湿热老化及色差</strong>。
+                </p>
+              </div>
+              <a href="https://4spepublications.onlinelibrary.wiley.com/" target="_blank" rel="noopener noreferrer"
+                class="mt-4 inline-flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-mat-plastic/25 text-[11px] font-mono text-mat-plastic hover:bg-mat-plastic hover:text-white transition-colors">
+                <span class="truncate">4spepublications.onlinelibrary.wiley.com</span>
+                <span class="ml-2 shrink-0">↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. 陶瓷 Ceramic -->
+        <article data-category="ceramic" class="material-card bg-studio-card border border-studio-border rounded-3xl p-6 sm:p-8 shadow-[0_2px_16px_rgba(26,26,29,0.03)]">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-studio-border">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-mat-ceramic text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+              <div>
+                <h3 class="text-xl font-bold text-studio-ink">陶瓷 <span class="font-mono text-sm font-normal text-studio-subtle ml-1">CERAMIC</span></h3>
+                <p class="text-xs text-studio-subtle">补齐陶瓷体系：无镀层等离子金属灰外观 · 氧化锆纳米空心球光子结构色</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-mat-ceramic/10 text-mat-ceramic border border-mat-ceramic/20 text-xs font-mono font-semibold">对比生物钛内胆路线</span>
+              <span class="px-2.5 py-1 rounded-lg bg-studio-ink text-white text-xs font-mono">Discover Nano (2024)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-studio-subtle font-semibold mb-3.5">① 行业产品 CMF 分析</div>
+              <div class="p-4 rounded-2xl bg-studio-bg/75 border border-studio-border space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-studio-ink">Rado True Square Automatic 等离子高科技陶瓷表壳</span>
+                  <span class="w-4 h-4 rounded-full bg-[#6E7278] border border-black/20 shrink-0"></span>
+                </div>
+                <span class="inline-block font-mono text-[11px] px-2 py-0.5 rounded bg-white border border-studio-border text-studio-muted">型号：R27077102</span>
+                <p class="text-xs text-studio-muted leading-relaxed">
+                  官方明确采用抛光等离子高科技陶瓷表壳及表冠。陶瓷提供耐日常划伤的表面，其视觉效果与材料身份形成有趣反差；抛光强化了高光与曲面轮廓，适合分析<strong>反射、触感、指纹可见度及边缘精度</strong>。
+                </p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-studio-subtle font-semibold mb-3.5">② 对应后处理工艺流程</div>
+              <div class="p-4 rounded-2xl bg-white border border-studio-border space-y-3">
+                <p class="text-xs font-semibold text-studio-ink">白色陶瓷等离子表层改性链路</p>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">前期成型与烧结</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">烧结后精密加工</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">抛光</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-mat-ceramic text-white font-medium">等离子处理</span>
+                </div>
+                <p class="text-xs text-studio-subtle leading-relaxed pt-2 border-t border-studio-border">
+                  将已加工完成的白色陶瓷进行等离子处理，使表层化学成分发生变化而获得金属灰外观，<strong>不依赖额外镀覆金属层</strong>。分析时需区分前期成型烧结与后期精整表面处理。
+                </p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col justify-between p-5 rounded-2xl bg-amber-50/50 border border-mat-ceramic/20">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-mono uppercase tracking-wider text-mat-ceramic font-semibold">③ 科研前沿探索</span>
+                  <span class="px-2 py-0.5 rounded-md bg-mat-ceramic text-white font-mono text-[10px] font-semibold">Discover Nano (2024)</span>
+                </div>
+                <h4 class="text-sm font-bold text-studio-ink leading-snug mb-2">陶瓷光子结构与结构色</h4>
+                <p class="text-xs text-studio-muted leading-relaxed">
+                  《Multi-scale structural characterization of ceramic-based photonic glasses for structural colors》：以<strong>钇稳定氧化锆纳米颗粒</strong>包覆聚苯乙烯模板球 → 沉积、干燥 → 煅烧去除模板 → 形成无序空心球陶瓷光子结构。
+                </p>
+                <p class="mt-2.5 text-xs text-studio-muted bg-white rounded-xl p-2.5 border border-studio-border leading-relaxed">
+                  <strong>CMF 警示：</strong>用于表壳仍需验证耐磨与附着，且<strong>形成发色层后不宜直接套用镜面抛光</strong>，以免破坏微纳光子结构。
+                </p>
+              </div>
+              <a href="https://link.springer.com/article/10.1186/s11671-024-04057-x" target="_blank" rel="noopener noreferrer"
+                class="mt-4 inline-flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-mat-ceramic/25 text-[11px] font-mono text-mat-ceramic hover:bg-mat-ceramic hover:text-white transition-colors">
+                <span class="truncate">link.springer.com/article/10.1186/s11671-024-04057-x</span>
+                <span class="ml-2 shrink-0">↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. 复合材料 Composite -->
+        <article data-category="composite" class="material-card bg-studio-card border border-studio-border rounded-3xl p-6 sm:p-8 shadow-[0_2px_16px_rgba(26,26,29,0.03)]">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-studio-border">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-mat-composite text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+              <div>
+                <h3 class="text-xl font-bold text-studio-ink">复合材料 <span class="font-mono text-sm font-normal text-studio-subtle ml-1">COMPOSITE</span></h3>
+                <p class="text-xs text-studio-subtle">补齐复合材料体系：碳纤维编织机臂精整防护 · 灰度 DLP 纳米颗粒偏析结构色</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-mat-composite/10 text-mat-composite border border-mat-composite/20 text-xs font-mono font-semibold">航空轻量化标杆</span>
+              <span class="px-2.5 py-1 rounded-lg bg-studio-ink text-white text-xs font-mono">SCI 1区 · IF 18.1</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-studio-subtle font-semibold mb-3.5">① 行业产品 CMF 分析</div>
+              <div class="p-4 rounded-2xl bg-studio-bg/75 border border-studio-border space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-studio-ink">DJI Inspire 3 无人机碳纤维机臂</span>
+                  <span class="w-4 h-4 rounded-full bg-neutral-800 border border-black/20 shrink-0"></span>
+                </div>
+                <p class="text-xs text-studio-muted leading-relaxed">
+                  DJI 官方确认机臂采用碳纤维材料（具体树脂体系与涂层配方未公开）。重点考察<strong>表面纹理是否显露、反光是否均匀，以及边缘、接头和保护层的完成质量</strong>。
+                </p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-studio-subtle font-semibold mb-3.5">② 对应后处理工艺流程</div>
+              <div class="p-4 rounded-2xl bg-white border border-studio-border space-y-3">
+                <p class="text-xs font-semibold text-studio-ink">碳纤维结构件脱模精整与涂装链路</p>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">成型脱模</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">修边、去毛刺</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">树脂表面局部精整</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-mat-composite text-white font-medium">施加透明/有色保护层</span>
+                  <span class="text-studio-subtle font-mono">→</span>
+                  <span class="px-3 py-1.5 rounded-xl bg-studio-bg border border-studio-border font-medium">固化检查</span>
+                </div>
+                <p class="text-xs text-studio-subtle leading-relaxed pt-2 border-t border-studio-border">
+                  加工应严格<strong>避免损伤承力纤维</strong>；保护层选型需同步权衡附着、耐候与飞行器严格的重量预算。
+                </p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col justify-between p-5 rounded-2xl bg-teal-50/50 border border-mat-composite/20">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-mono uppercase tracking-wider text-mat-composite font-semibold">③ 科研前沿探索</span>
+                  <span class="px-2 py-0.5 rounded-md bg-mat-composite text-white font-mono text-[10px] font-semibold">Nature Comm. (2026)</span>
+                </div>
+                <h4 class="text-sm font-bold text-studio-ink leading-snug mb-2">通过可调纳米颗粒偏析实现仿生无掩模结构色图案化</h4>
+                <p class="text-xs text-studio-muted leading-relaxed">
+                  《Bioinspired maskless structural colour patterning via tunable nanoparticle segregation》：将<strong>二氧化硅纳米颗粒</strong>分散在丙烯酸树脂中，利用光固化中的<strong>界面氧阻聚</strong>使颗粒向透氧界面富集。
+                </p>
+                <p class="mt-2.5 text-xs text-studio-muted bg-white rounded-xl p-2.5 border border-studio-border leading-relaxed">
+                  <strong>制造创新：</strong>通过<strong>灰度 DLP</strong> 控制局部固化速率与富集层厚度，无掩模直接构筑仿生结构色图案。
+                </p>
+              </div>
+              <div class="mt-4 px-3 py-2 rounded-xl bg-white border border-mat-composite/20 text-[11px] font-mono text-studio-subtle flex items-center justify-between">
+                <span>Nature Communications · 2026</span>
+                <span class="text-mat-composite font-semibold">IF 18.1</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 模块四：颜色的其他定义方式 + 交互式 CMF 材质球模拟器 ==================== -->
+    <section id="color-systems" class="scroll-mt-24">
+      <div class="mb-7">
+        <p class="text-xs font-mono uppercase tracking-widest text-cup-yellow font-semibold mb-1.5">04 / Color Systems &amp; Material Sphere Simulator</p>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-studio-ink">颜色的其他定义方式与交互式 CMF 材质球模拟器</h2>
+        <p class="mt-1.5 text-sm text-studio-muted">从工业测量、感知体系、物理发色机制到全感官外观定义颜色，并在右侧实时模拟 5 种表面后处理对同一色值的视觉改变。</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- 左侧：5 种颜色定义方式卡片 -->
+        <div class="lg:col-span-6 space-y-3.5">
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 flex gap-4 items-start">
+            <div class="w-9 h-9 rounded-xl bg-studio-bg border border-studio-border font-mono text-xs font-bold flex items-center justify-center shrink-0">01</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-studio-ink">CIELAB / LCh</h3>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-studio-bg text-studio-muted border border-studio-border">测量定义</span>
+              </div>
+              <p class="mt-1.5 text-xs text-studio-muted leading-relaxed">
+                <strong>L*</strong> 表示明度，<strong>a*、b*</strong> 表示两个色彩方向；<strong>LCh</strong> 用明度、彩度、色相角描述，是工业色差仪（ΔE）品控的核心数学语言。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 flex gap-4 items-start">
+            <div class="w-9 h-9 rounded-xl bg-studio-bg border border-studio-border font-mono text-xs font-bold flex items-center justify-center shrink-0">02</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-studio-ink">Munsell 孟塞尔体系</h3>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-studio-bg text-studio-muted border border-studio-border">色相 — 明度 — 彩度</span>
+              </div>
+              <p class="mt-1.5 text-xs text-studio-muted leading-relaxed">
+                用 <strong>HV/C</strong>（Hue Value/Chroma）描述颜色，将视觉等距的色彩排布于三维色立体中，方便直观理解不同颜色之间的关系与过渡。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 flex gap-4 items-start">
+            <div class="w-9 h-9 rounded-xl bg-studio-bg border border-studio-border font-mono text-xs font-bold flex items-center justify-center shrink-0">03</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-studio-ink">NCS 自然色彩系统</h3>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-studio-bg text-studio-muted border border-studio-border">感知定义</span>
+              </div>
+              <p class="mt-1.5 text-xs text-studio-muted leading-relaxed">
+                直接基于人眼心理视觉感受，用<strong>色相、黑度、彩度</strong>描述视觉观感，白度可由其余量唯一确定。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 flex gap-4 items-start">
+            <div class="w-9 h-9 rounded-xl bg-studio-bg border border-studio-border font-mono text-xs font-bold flex items-center justify-center shrink-0">04</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-studio-ink">发色机制</h3>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-mat-composite/10 text-mat-composite border border-mat-composite/20">物理成因</span>
+              </div>
+              <p class="mt-1.5 text-xs text-studio-muted leading-relaxed">
+                解释颜色如何产生：严格区分<strong>材料本征色、颜料吸收色、薄膜干涉色、微纳结构色</strong>等不同物理机制。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-4 sm:p-5 flex gap-4 items-start">
+            <div class="w-9 h-9 rounded-xl bg-studio-bg border border-studio-border font-mono text-xs font-bold flex items-center justify-center shrink-0">05</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-studio-ink">颜色 + 外观（Total Appearance）</h3>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cup-yellow/20 text-amber-900 border border-cup-yellow/40">全感官描述</span>
+              </div>
+              <p class="mt-1.5 text-xs text-studio-muted leading-relaxed">
+                在纯颜色之外，同步记录<strong>光泽、纹理方向、透明感以及随观察角度的变化（随角异色）</strong>，才是真实可落地的 CMF 规格。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：交互式 CMF 材质球模拟器 -->
+        <div class="lg:col-span-6 bg-studio-card border border-studio-border rounded-3xl p-5 sm:p-7 flex flex-col justify-between shadow-[0_2px_16px_rgba(26,26,29,0.03)]">
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-studio-border">
+              <div>
+                <h3 class="text-base font-bold text-studio-ink">交互式 CMF 材质球模拟器</h3>
+                <p class="text-xs text-studio-subtle">调节 L* / C* / h° 并切换 5 种表面后处理，体验「颜色 + 外观」联动</p>
+              </div>
+              <span id="sim-hex-badge" class="px-2.5 py-1 rounded-lg bg-studio-bg border border-studio-border font-mono text-xs font-semibold text-studio-ink">#E2A538</span>
+            </div>
+
+            <!-- 6 个快捷取色预设 -->
+            <div class="mt-4">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-studio-subtle block mb-2">案例快捷取色 Presets</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyColorPreset('yellow')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-studio-bg border border-studio-border text-xs font-medium hover:border-studio-ink transition-colors">
+                  <span class="w-3 h-3 rounded-full bg-[#E2A538] border border-black/10"></span>水杯暖黄
+                </button>
+                <button type="button" onclick="applyColorPreset('coral')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-studio-bg border border-studio-border text-xs font-medium hover:border-studio-ink transition-colors">
+                  <span class="w-3 h-3 rounded-full bg-[#D94854] border border-black/10"></span>提手珊瑚红
+                </button>
+                <button type="button" onclick="applyColorPreset('cocoa')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-studio-bg border border-studio-border text-xs font-medium hover:border-studio-ink transition-colors">
+                  <span class="w-3 h-3 rounded-full bg-[#5B413E] border border-black/10"></span>杯盖可可棕
+                </button>
+                <button type="button" onclick="applyColorPreset('mistblue')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-studio-bg border border-studio-border text-xs font-medium hover:border-studio-ink transition-colors">
+                  <span class="w-3 h-3 rounded-full bg-[#A8BCE2] border border-black/10"></span>翻盖浅雾蓝
+                </button>
+                <button type="button" onclick="applyColorPreset('midnight')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-studio-bg border border-studio-border text-xs font-medium hover:border-studio-ink transition-colors">
+                  <span class="w-3 h-3 rounded-full bg-[#242C3D] border border-black/10"></span>MacBook 午夜蓝
+                </button>
+                <button type="button" onclick="applyColorPreset('plasma')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-studio-bg border border-studio-border text-xs font-medium hover:border-studio-ink transition-colors">
+                  <span class="w-3 h-3 rounded-full bg-[#6E7278] border border-black/10"></span>Rado 等离子灰
+                </button>
+              </div>
+            </div>
+
+            <!-- 材质球 + 实时色度学读数 -->
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center bg-studio-bg/75 border border-studio-border rounded-2xl p-5 lab-grid-bg">
+              <div class="sm:col-span-5 flex flex-col items-center justify-center">
+                <div id="cmf-sphere" class="material-sphere w-36 h-36 sm:w-40 sm:h-40 shadow-[0_18px_32px_rgba(26,26,29,0.22)]">
+                  <div id="sphere-shading" class="absolute inset-0 pointer-events-none"></div>
+                  <div id="sphere-texture" class="absolute inset-0 pointer-events-none"></div>
+                  <div id="sphere-specular" class="absolute inset-0 pointer-events-none"></div>
+                </div>
+                <span id="sphere-finish-label" class="mt-3 px-2.5 py-0.5 rounded-full bg-white border border-studio-border text-[11px] font-mono text-studio-muted text-center">
+                  哑光喷粉 + UV立体格纹
+                </span>
+              </div>
+
+              <div class="sm:col-span-7 space-y-2.5">
+                <div class="p-3 rounded-xl bg-white border border-studio-border">
+                  <span class="text-[10px] font-mono uppercase text-studio-subtle block">CIELAB (D65)</span>
+                  <p id="readout-lab" class="font-mono text-xs sm:text-sm font-semibold text-studio-ink mt-0.5">L* 72.0 · a* 12.9 · b* 60.6</p>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-studio-border">
+                  <span class="text-[10px] font-mono uppercase text-studio-subtle block">CIELCh (Polar)</span>
+                  <p id="readout-lch" class="font-mono text-xs sm:text-sm font-semibold text-studio-ink mt-0.5">L* 72.0 · C* 62.0 · h° 78°</p>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-studio-border">
+                  <span class="text-[10px] font-mono uppercase text-studio-subtle block">Approx. Munsell (HV/C)</span>
+                  <p id="readout-munsell" class="font-mono text-xs sm:text-sm font-semibold text-studio-ink mt-0.5">5YR 7.2 / 11.5</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- L* / C* / h° 滑块 -->
+            <div class="mt-5 space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-studio-muted">L* 明度 (Lightness)</span>
+                  <span id="label-l" class="font-semibold text-studio-ink">72</span>
+                </div>
+                <input id="input-l" type="range" min="14" max="92" value="72" oninput="updateColorLab()" class="w-full studio-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-studio-muted">C* 彩度 (Chroma)</span>
+                  <span id="label-c" class="font-semibold text-studio-ink">62</span>
+                </div>
+                <input id="input-c" type="range" min="0" max="85" value="62" oninput="updateColorLab()" class="w-full studio-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-studio-muted">h° 色相角 (Hue Angle)</span>
+                  <span id="label-h" class="font-semibold text-studio-ink">78°</span>
+                </div>
+                <input id="input-h" type="range" min="0" max="360" value="78" oninput="updateColorLab()" class="w-full studio-slider" />
+              </div>
+            </div>
+
+            <!-- 5 种表面后处理质感切换 -->
+            <div class="mt-5 pt-4 border-t border-studio-border">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-studio-subtle block mb-2.5">表面后处理质感 Surface Finish (5)</span>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button type="button" data-finish="uvgrid" onclick="setSphereFinish('uvgrid')" class="finish-btn px-2.5 py-2 rounded-xl text-[11px] font-medium border border-studio-ink bg-studio-ink text-white transition-all text-left">哑光喷粉+UV格纹</button>
+                <button type="button" data-finish="frosted" onclick="setSphereFinish('frosted')" class="finish-btn px-2.5 py-2 rounded-xl text-[11px] font-medium border border-studio-border bg-studio-bg text-studio-muted hover:text-studio-ink transition-all text-left">模具咬花磨砂塑料</button>
+                <button type="button" data-finish="cdmetal" onclick="setSphereFinish('cdmetal')" class="finish-btn px-2.5 py-2 rounded-xl text-[11px] font-medium border border-studio-border bg-studio-bg text-studio-muted hover:text-studio-ink transition-all text-left">CNC 同心圆 CD 纹</button>
+                <button type="button" data-finish="ceramic" onclick="setSphereFinish('ceramic')" class="finish-btn px-2.5 py-2 rounded-xl text-[11px] font-medium border border-studio-border bg-studio-bg text-studio-muted hover:text-studio-ink transition-all text-left">高光等离子陶瓷</button>
+                <button type="button" data-finish="carbon" onclick="setSphereFinish('carbon')" class="finish-btn px-2.5 py-2 rounded-xl text-[11px] font-medium border border-studio-border bg-studio-bg text-studio-muted hover:text-studio-ink transition-all text-left sm:col-span-2">碳纤维编织清漆 Carbon</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块五：结构壁厚与制造工艺备忘 ==================== -->
+    <section id="wall-thickness" class="scroll-mt-24">
+      <div class="bg-studio-card border border-studio-border rounded-3xl p-6 sm:p-8 lg:p-10 shadow-[0_2px_16px_rgba(26,26,29,0.03)]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <p class="text-xs font-mono uppercase tracking-widest text-studio-subtle font-semibold">05 / Structural Wall Thickness Memo</p>
+            <h2 class="text-2xl font-bold tracking-tight text-studio-ink">结构壁厚与制造工艺备忘</h2>
+            <p class="text-sm text-studio-muted leading-relaxed">
+              在 3D 打印（FDM / SLA）与注塑外壳结构设计中，壁厚直接决定壳体抗弯刚度、注塑充模流动性以及后续打磨抛光余量：
+            </p>
+            <div class="pt-2 grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border">
+                <span class="text-[11px] font-mono text-studio-subtle block">临界薄壁参考</span>
+                <span class="text-xl font-mono font-bold text-mat-plastic">0.8 mm</span>
+                <p class="text-[11px] text-studio-muted mt-1">仅适合非承力装饰件；打磨或受热易翘曲穿孔</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-studio-ink text-white">
+                <span class="text-[11px] font-mono text-zinc-400 block">推荐强度壁厚</span>
+                <span class="text-xl font-mono font-bold text-cup-yellow">1.6 – 2.0 mm</span>
+                <p class="text-[11px] text-zinc-300 mt-1">保证结构刚性、卡扣/螺纹支撑与表面精整余量</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-studio-bg/80 border border-studio-border rounded-2xl p-5 sm:p-6 lab-grid-bg">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono font-semibold text-studio-ink">CROSS-SECTION WALL THICKNESS RULER</span>
+              <span class="text-[11px] font-mono text-studio-subtle">UNIT: mm</span>
+            </div>
+            <svg viewBox="0 0 600 185" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+              <!-- 底部标尺 -->
+              <line x1="30" y1="158" x2="570" y2="158" stroke="#A1A1AA" stroke-width="1" />
+              <g font-family="JetBrains Mono, monospace" font-size="10" fill="#71717A">
+                <line x1="30" y1="152" x2="30" y2="162" stroke="#71717A" /><text x="26" y="175">0</text>
+                <line x1="165" y1="154" x2="165" y2="162" stroke="#A1A1AA" /><text x="155" y="175">0.8</text>
+                <line x1="300" y1="152" x2="300" y2="162" stroke="#71717A" /><text x="290" y="175">1.0</text>
+                <line x1="435" y1="154" x2="435" y2="162" stroke="#A1A1AA" /><text x="424" y="175">1.6</text>
+                <line x1="540" y1="152" x2="540" y2="162" stroke="#71717A" /><text x="530" y="175">2.0</text>
+              </g>
+              <!-- 0.8mm 临界薄壁 -->
+              <text x="48" y="30" font-family="Inter, Noto Sans SC, sans-serif" font-size="12" font-weight="600" fill="#D94854">临界薄壁参考 · 0.8 mm</text>
+              <rect x="48" y="46" width="210" height="14" rx="2" fill="#D94854" fill-opacity="0.18" stroke="#D94854" stroke-width="1.5" />
+              <path d="M 60 46 L 52 60 M 85 46 L 77 60 M 110 46 L 102 60 M 135 46 L 127 60 M 160 46 L 152 60 M 185 46 L 177 60 M 210 46 L 202 60 M 235 46 L 227 60" stroke="#D94854" stroke-width="1" stroke-opacity="0.55" />
+              <line x1="268" y1="46" x2="268" y2="60" stroke="#D94854" stroke-width="1.2" />
+              <text x="278" y="57" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#D94854">0.8mm</text>
+
+              <!-- 1.6 - 2.0mm 推荐结构壁厚 -->
+              <text x="48" y="92" font-family="Inter, Noto Sans SC, sans-serif" font-size="12" font-weight="600" fill="#1A1A1D">推荐强度壁厚 · 1.6 – 2.0 mm（3D 打印 / 注塑外壳基准）</text>
+              <rect x="48" y="104" width="420" height="28" rx="3" fill="#1A1A1D" fill-opacity="0.1" stroke="#1A1A1D" stroke-width="1.6" />
+              <rect x="48" y="104" width="420" height="35" rx="3" fill="none" stroke="#E2A538" stroke-width="1.5" stroke-dasharray="5 3" />
+              <path d="M 65 104 L 49 132 M 95 104 L 79 132 M 125 104 L 109 132 M 155 104 L 139 132 M 185 104 L 169 132 M 215 104 L 199 132 M 245 104 L 229 132 M 275 104 L 259 132 M 305 104 L 289 132 M 335 104 L 319 132 M 365 104 L 349 132 M 395 104 L 379 132 M 425 104 L 409 132 M 455 104 L 439 132" stroke="#1A1A1D" stroke-width="1" stroke-opacity="0.35" />
+              <line x1="480" y1="104" x2="480" y2="139" stroke="#1A1A1D" stroke-width="1.4" />
+              <text x="492" y="120" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1A1A1D">1.6–2.0mm</text>
+              <text x="492" y="135" font-family="Inter, Noto Sans SC, sans-serif" font-size="10" fill="#71717A">含喷砂/抛光余量</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <footer class="border-t border-studio-border bg-white/75 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-studio-subtle">
+      <div class="flex items-center gap-2 font-mono">
+        <span class="w-2 h-2 rounded-full bg-mat-metal"></span>
+        <span>UNNC · Sophirobot 具身应用课程 · Week 2 Task 6</span>
+      </div>
+      <div class="font-mono">
+        Designed &amp; Researched by <strong class="text-studio-ink">Yishan</strong> · CMF Materials &amp; Color Lab
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 交互逻辑脚本 ==================== -->
+  <script>
+    /* ------------------------------------------------------------
+     * 1. BEDDYBEAR 保温杯 8 部件 CMF 数据（精准映射四大材料）
+     * ------------------------------------------------------------ */
+    const tumblerParts = {
+      1: {
+        num: '01',
+        title: '金属杯身外壳（双色立体格纹）',
+        taxonomy: '金属 Metal',
+        badgeClass: 'bg-mat-metal text-white',
+        material: '304 / 316 不锈钢（双层真空结构）',
+        swatch: '#E2A538',
+        recommendedView: 1,
+        recommendedViewName: '1. 整杯外观',
+        colorDesc: '上部采用高饱和明黄底色配纯白细网格；下部收口为深棕与姜黄交织的苏格兰格纹，整体温暖复古。',
+        finishDesc: '哑光防滑涂装结合可触摸的微凸白色 UV 网格线，完全遮蔽冷硬金属反光，握持舒适且耐磨耐汗。',
+        steps: ['不锈钢拉伸成型', '除油喷砂', '哑光静电喷粉打底', '3D 圆柱 UV 立体打印（微凸白格）+ 跨台阶棕格纹', '透明哑光保护罩光']
+      },
+      2: {
+        num: '02',
+        title: '生物钛内胆（对应杯底铭文）',
+        taxonomy: '金属 Metal',
+        badgeClass: 'bg-mat-metal text-white',
+        material: '生物纯钛（REAL BIOLOGICAL TITANIUM）',
+        swatch: '#7A828C',
+        recommendedView: 2,
+        recommendedViewName: '2. 拧盖与钛内胆',
+        colorDesc: '深银灰金属本征色，杯口卷边处略显金属亮泽，内壁呈均匀柔和的微哑光银灰。',
+        finishDesc: '内壁无任何化学涂料，凭借钛金属本征惰性与微细哑光精整，实现装咖啡/茶饮无金属异味、天然抑菌且耐酸碱腐蚀。',
+        steps: ['纯钛板材拉伸成型', '杯口精密卷边抛光', '电解抛光 / 内壁哑光精整', '抽真空保温封装']
+      },
+      3: {
+        num: '03',
+        title: '提手转轴金属扣（同心圆 CD 纹）',
+        taxonomy: '金属 Metal',
+        badgeClass: 'bg-mat-metal text-white',
+        material: '不锈钢 / 阳极氧化铝合金',
+        swatch: '#CBD5E1',
+        recommendedView: 3,
+        recommendedViewName: '3. CD纹转轴扣',
+        colorDesc: '冷银色金属本色，在不同光线角度下呈现经典的“沙漏形”放射状高光反射。',
+        finishDesc: '中央端面通过 CNC 精密车削出极细同心圆 CD 纹，外圈配合一圈高亮倒角抛光（C角高光），在整杯大面积哑光材质中形成极高精致度的视觉锚点。',
+        steps: ['精密车削成型', 'CNC 同心圆 CD 纹车削', '边缘高亮倒角抛光', '（铝合金款）本色防氧化处理']
+      },
+      4: {
+        num: '04',
+        title: '杯盖主体、浅蓝翻盖与外螺纹',
+        taxonomy: '塑料 Plastic',
+        badgeClass: 'bg-mat-plastic text-white',
+        material: '食品级 PP / ABS 工程塑料',
+        swatch: '#5B413E',
+        recommendedView: 2,
+        recommendedViewName: '2. 拧盖与钛内胆',
+        colorDesc: '可可棕杯盖主体搭配低饱和浅雾蓝翻盖拨扣，冷暖撞色清晰区分抓握区与操作区。',
+        finishDesc: '食品接触区严禁后喷漆；通过模具型腔提前晒纹（咬花），注塑脱模后直接获得均匀细腻的磨砂哑光表面，防滑防指纹且安全耐高温。',
+        steps: ['模具型腔蚀纹（晒纹/咬花）', '食品级免喷漆注塑成型', '外螺纹脱模精修', '去水口与合模线飞边']
+      },
+      5: {
+        num: '05',
+        title: '内置白色吸管',
+        taxonomy: '塑料 Plastic',
+        badgeClass: 'bg-mat-plastic text-white',
+        material: '食品级 PP / 硅胶管材',
+        swatch: '#F1F5F9',
+        recommendedView: 2,
+        recommendedViewName: '2. 拧盖与钛内胆',
+        colorDesc: '洁净乳白色，视觉卫生直观，便于观察清洗洁净度。',
+        finishDesc: '内外壁光滑低摩擦，不易挂壁残留饮品渍，兼顾耐温性与日常插拔耐弯折寿命。',
+        steps: ['食品级原料熔融', '精密挤出成型', '定长斜口裁切', '超声清洗与装配']
+      },
+      6: {
+        num: '06',
+        title: '红色软质高弹提手',
+        taxonomy: '塑料 · 弹性体',
+        badgeClass: 'bg-mat-plastic text-white',
+        material: 'TPE 热塑性弹性体 / 食品级硅胶',
+        swatch: '#D94854',
+        recommendedView: 4,
+        recommendedViewName: '4. 提手弯折',
+        colorDesc: '明亮而克制的珊瑚红，作为整杯顶部视觉焦点提升便携识别度。',
+        finishDesc: '可实现大幅度 S 形柔软弯折并迅速回弹；表面经模内雾面蚀纹与防静电手感处理，握持亲肤不勒手，有效缓解软胶易粘灰的痛点。',
+        steps: ['液态硅胶模压 / TPE 注塑', '模内雾面蚀纹', '表面抗静电手感处理', '去毛边与金属轴铆接']
+      },
+      7: {
+        num: '07',
+        title: '杯盖螺纹密封圈与防漏塞',
+        taxonomy: '塑料 · 弹性体',
+        badgeClass: 'bg-mat-plastic text-white',
+        material: '食品级弹性硅胶',
+        swatch: '#B6A589',
+        recommendedView: 4,
+        recommendedViewName: '4. 提手弯折',
+        colorDesc: '低饱和暖灰卡其色，与可可棕杯盖及浅蓝翻盖自然融合且耐茶渍染色。',
+        finishDesc: '高回弹压缩密封性能，提供旋盖气密防漏缓冲；顶部翻盖处微型防漏塞可平衡杯内外气压，防止热饮喷溅。',
+        steps: ['食品级硅胶精密模压成型', '二次硫化去除挥发物', '精细修边去毛刺', '气密性防漏测试']
+      },
+      8: {
+        num: '08',
+        title: '杯底防滑硅胶垫（凹凸浮雕铭文）',
+        taxonomy: '塑料 · 弹性体',
+        badgeClass: 'bg-mat-plastic text-white',
+        material: '耐磨软质硅胶',
+        swatch: '#61524B',
+        recommendedView: 5,
+        recommendedViewName: '5. 硅胶底垫',
+        colorDesc: '深棕磨砂底色与杯盖色彩首尾呼应，整体视觉重心沉稳。',
+        finishDesc: '通过模内细咬花与高精度凹凸浮雕一次成型放射状刻度纹及 "BEDDYBEAR"、"REAL BIOLOGICAL TITANIUM" 等品牌与材质铭文，兼顾放桌静音防滑与耐磨信息传达。',
+        steps: ['精密雕花模具加工', '软质硅胶一体模压成型', '模内细咬花与凹凸浮雕文字', '背胶贴合杯底凹槽']
+      }
+    };
+
+    let currentPartId = 1;
+    let currentViewId = 1;
+    let currentDisplayMode = 'svg'; // 'svg' | 'photo'
+
+    // 每个视角独立保存上传的照片与裁切状态
+    const viewPhotoState = {
+      1: { src: '', zoom: 120, x: 0, y: 0 },
+      2: { src: '', zoom: 120, x: 0, y: 0 },
+      3: { src: '', zoom: 120, x: 0, y: 0 },
+      4: { src: '', zoom: 120, x: 0, y: 0 },
+      5: { src: '', zoom: 120, x: 0, y: 0 }
+    };
+
+    /**
+     * 选中 1~8 号部件并刷新详情卡与热点高亮
+     */
+    function selectPart(partId) {
+      currentPartId = partId;
+      const p = tumblerParts[partId];
+      if (!p) return;
+
+      // 高亮热点
+      document.querySelectorAll('.hotspot-btn').forEach(btn => {
+        const isSel = Number(btn.dataset.part) === partId;
+        btn.classList.toggle('hotspot-active', isSel);
+        btn.classList.toggle('ring-2', isSel);
+        btn.classList.toggle('ring-studio-ink', isSel);
+        btn.classList.toggle('scale-115', isSel);
+      });
+
+      // 高亮右侧 8 宫格列表按钮
+      document.querySelectorAll('.part-list-btn').forEach(btn => {
+        const isSel = Number(btn.dataset.partBtn) === partId;
+        if (isSel) {
+          btn.className = 'part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all bg-studio-ink text-white border-studio-ink shadow-sm';
+        } else {
+          btn.className = 'part-list-btn text-left px-2.5 py-2 rounded-xl border text-xs font-medium transition-all bg-studio-bg/70 text-studio-muted border-studio-border hover:text-studio-ink hover:bg-white';
+        }
+      });
+
+      // 构建工艺步骤胶囊
+      const stepsHtml = p.steps.map((step, i) => `
+        <span class="px-2.5 py-1.5 rounded-xl text-xs font-medium ${
+          i === p.steps.length - 2 || (p.steps.length <= 3 && i === 1)
+            ? 'bg-studio-ink text-white'
+            : 'bg-studio-bg border border-studio-border text-studio-ink'
+        }">${step}</span>
+        ${i < p.steps.length - 1 ? '<span class="text-studio-subtle font-mono text-xs">→</span>' : ''}
+      `).join('');
+
+      // 渲染右侧详情
+      document.getElementById('part-detail-body').innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-studio-bg border border-studio-border text-studio-ink">PART ${p.num}</span>
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md ${p.badgeClass}">四大材料归属：${p.taxonomy}</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-studio-ink">${p.title}</h3>
+          </div>
+          <div class="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-studio-bg border border-studio-border shrink-0">
+            <span class="w-5 h-5 rounded-full border border-black/15" style="background-color: ${p.swatch};"></span>
+            <div class="leading-tight">
+              <span class="block text-[10px] font-mono text-studio-subtle">MATERIAL</span>
+              <span class="block text-xs font-semibold text-studio-ink">${p.material}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-studio-bg/70 border border-studio-border">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-studio-subtle font-semibold block mb-1">C · 色彩与视觉表现</span>
+            <p class="text-xs text-studio-muted leading-relaxed">${p.colorDesc}</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-studio-bg/70 border border-studio-border">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-studio-subtle font-semibold block mb-1">F · 表面质感与功能表现</span>
+            <p class="text-xs text-studio-muted leading-relaxed">${p.finishDesc}</p>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-studio-subtle font-semibold block mb-2.5">完整后处理工艺流程图 Post-Processing Pipeline</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${stepsHtml}
+          </div>
+        </div>
+      `;
+
+      // 更新特写视角快捷跳转按钮文案
+      const jumpBtn = document.getElementById('btn-jump-view');
+      jumpBtn.querySelector('span').textContent = `切换至特写视角：${p.recommendedViewName}`;
+    }
+
+    function jumpToRecommendedView() {
+      const p = tumblerParts[currentPartId];
+      if (p) switchDetailView(p.recommendedView);
+    }
+
+    /* ------------------------------------------------------------
+     * 2. 左侧 5 大视角切换 + 每视角独立实拍图上传与裁切
+     * ------------------------------------------------------------ */
+    function switchDetailView(viewId) {
+      currentViewId = viewId;
+
+      // 更新顶部 5 个视角 Tab 样式
+      document.querySelectorAll('.view-tab').forEach(tab => {
+        const active = Number(tab.dataset.view) === viewId;
+        if (active) {
+          tab.className = 'view-tab shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-ink text-white transition-all';
+        } else {
+          tab.className = 'view-tab shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-studio-bg text-studio-muted hover:text-studio-ink border border-studio-border transition-all';
+        }
+      });
+
+      // 切换 SVG 矢量图
+      document.querySelectorAll('.view-svg').forEach(svg => svg.classList.add('hidden'));
+      const targetSvg = document.getElementById(`svg-view-${viewId}`);
+      if (targetSvg) targetSvg.classList.remove('hidden');
+
+      // 仅在视图 1 显示 1~8 号整杯热点
+      const hotspots = document.getElementById('hotspots-layer');
+      hotspots.classList.toggle('hidden', viewId !== 1 || currentDisplayMode === 'photo');
+
+      // 同步当前视角的实拍图状态
+      syncPhotoStageForCurrentView();
+    }
+
+    function setViewDisplayMode(mode) {
+      currentDisplayMode = mode;
+      const svgStage = document.getElementById('svg-stage');
+      const photoStage = document.getElementById('photo-stage');
+      const btnSvg = document.getElementById('btn-render-svg');
+      const btnPhoto = document.getElementById('btn-render-photo');
+
+      if (mode === 'svg') {
+        svgStage.classList.remove('hidden');
+        photoStage.classList.add('hidden');
+        document.getElementById('crop-toolbar').classList.add('hidden');
+        btnSvg.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white text-studio-ink shadow-sm transition-all';
+        btnPhoto.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-studio-muted hover:text-studio-ink transition-all';
+      } else {
+        svgStage.classList.add('hidden');
+        photoStage.classList.remove('hidden');
+        btnPhoto.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white text-studio-ink shadow-sm transition-all';
+        btnSvg.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium text-studio-muted hover:text-studio-ink transition-all';
+        syncPhotoStageForCurrentView();
+      }
+
+      document.getElementById('hotspots-layer').classList.toggle('hidden', currentViewId !== 1 || mode === 'photo');
+    }
+
+    function handleViewPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        viewPhotoState[currentViewId] = { src: e.target.result, zoom: 120, x: 0, y: 0 };
+        setViewDisplayMode('photo');
+        syncPhotoStageForCurrentView();
+      };
+      reader.readAsDataURL(file);
+      // 清空 input 以便重复选择同一文件
+      event.target.value = '';
+    }
+
+    function syncPhotoStageForCurrentView() {
+      const state = viewPhotoState[currentViewId];
+      const img = document.getElementById('stage-photo-img');
+      const placeholder = document.getElementById('photo-placeholder');
+      const frame = document.getElementById('stage-crop-frame');
+      const toolbar = document.getElementById('crop-toolbar');
+
+      document.getElementById('crop-view-tag').textContent = `VIEW 0${currentViewId} · CROP`;
+
+      if (state && state.src) {
+        img.src = state.src;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        frame.classList.remove('hidden');
+        if (currentDisplayMode === 'photo') {
+          toolbar.classList.remove('hidden');
+        }
+        document.getElementById('crop-zoom').value = state.zoom;
+        document.getElementById('crop-x').value = state.x;
+        document.getElementById('crop-y').value = state.y;
+        applyCurrentCrop();
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        frame.classList.add('hidden');
+        toolbar.classList.add('hidden');
+      }
+    }
+
+    function applyCurrentCrop() {
+      const zoom = Number(document.getElementById('crop-zoom').value);
+      const x = Number(document.getElementById('crop-x').value);
+      const y = Number(document.getElementById('crop-y').value);
+
+      viewPhotoState[currentViewId].zoom = zoom;
+      viewPhotoState[currentViewId].x = x;
+      viewPhotoState[currentViewId].y = y;
+
+      document.getElementById('crop-zoom-val').textContent = `${zoom}%`;
+      document.getElementById('crop-x-val').textContent = `${x}px`;
+      document.getElementById('crop-y-val').textContent = `${y}px`;
+
+      const img = document.getElementById('stage-photo-img');
+      img.style.width = '100%';
+      img.style.height = 'auto';
+      img.style.transform = `translate(${x}px, ${y}px) scale(${zoom / 100})`;
+    }
+
+    function resetCurrentCrop() {
+      document.getElementById('crop-zoom').value = 120;
+      document.getElementById('crop-x').value = 0;
+      document.getElementById('crop-y').value = 0;
+      applyCurrentCrop();
+    }
+
+    /* ------------------------------------------------------------
+     * 3. 四大材料行业与科研矩阵筛选
+     * ------------------------------------------------------------ */
+    function filterMaterials(category) {
+      document.querySelectorAll('.mat-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === category;
+        if (active) {
+          btn.className = 'mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-ink text-white transition-all';
+        } else {
+          btn.className = 'mat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium text-studio-muted hover:text-studio-ink transition-all';
+        }
+      });
+
+      document.querySelectorAll('.material-card').forEach(card => {
+        const show = category === 'all' || card.dataset.category === category;
+        card.classList.toggle('hidden', !show);
+      });
+    }
+
+    /* ------------------------------------------------------------
+     * 4. CMF 色彩与材质球模拟器（CIELCh -> CIELAB -> sRGB）
+     * ------------------------------------------------------------ */
+    let currentFinish = 'uvgrid';
+
+    const colorPresets = {
+      yellow:   { L: 72, C: 62, h: 78,  finish: 'uvgrid' },
+      coral:    { L: 49, C: 60, h: 18,  finish: 'frosted' },
+      cocoa:    { L: 32, C: 14, h: 28,  finish: 'frosted' },
+      mistblue: { L: 76, C: 22, h: 268, finish: 'frosted' },
+      midnight: { L: 20, C: 14, h: 262, finish: 'cdmetal' },
+      plasma:   { L: 48, C: 4,  h: 245, finish: 'ceramic' }
+    };
+
+    function lchToRgb(L, C, hDeg) {
+      const hRad = (hDeg * Math.PI) / 180;
+      const a = C * Math.cos(hRad);
+      const b = C * Math.sin(hRad);
+
+      let y = (L + 16) / 116;
+      let x = a / 500 + y;
+      let z = y - b / 200;
+
+      const fInv = (t) => (t * t * t > 0.008856 ? t * t * t : (t - 16 / 116) / 7.787);
+      const X = 0.95047 * fInv(x);
+      const Y = 1.00000 * fInv(y);
+      const Z = 1.08883 * fInv(z);
+
+      let r =  3.2406 * X - 1.5372 * Y - 0.4986 * Z;
+      let g = -0.9689 * X + 1.8758 * Y + 0.0415 * Z;
+      let bl = 0.0557 * X - 0.2040 * Y + 1.0570 * Z;
+
+      const gamma = (u) => {
+        const clamped = Math.max(0, Math.min(1, u));
+        return clamped <= 0.0031308
+          ? 12.92 * clamped
+          : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+      };
+
+      const R = Math.round(gamma(r) * 255);
+      const G = Math.round(gamma(g) * 255);
+      const B = Math.round(gamma(bl) * 255);
+      const toHex = (v) => v.toString(16).padStart(2, '0').toUpperCase();
+      return { R, G, B, a, b, hex: `#${toHex(R)}${toHex(G)}${toHex(B)}` };
+    }
+
+    function approxMunsell(L, C, h) {
+      const V = (L / 10).toFixed(1);
+      const chroma = (C / 5.4).toFixed(1);
+      if (C < 4) return `N ${V}/ (中性无彩色)`;
+      const hues = [
+        { deg: 25, name: '5R' }, { deg: 60, name: '5YR' }, { deg: 95, name: '5Y' },
+        { deg: 135, name: '5GY' }, { deg: 170, name: '5G' }, { deg: 205, name: '5BG' },
+        { deg: 245, name: '5B' }, { deg: 280, name: '5PB' }, { deg: 315, name: '5P' },
+        { deg: 350, name: '5RP' }
+      ];
+      let nearest = hues[0], minDiff = 999;
+      hues.forEach(item => {
+        const diff = Math.min(Math.abs(h - item.deg), 360 - Math.abs(h - item.deg));
+        if (diff < minDiff) { minDiff = diff; nearest = item; }
+      });
+      return `${nearest.name} ${V} / ${chroma}`;
+    }
+
+    function applyColorPreset(key) {
+      const p = colorPresets[key];
+      if (!p) return;
+      document.getElementById('input-l').value = p.L;
+      document.getElementById('input-c').value = p.C;
+      document.getElementById('input-h').value = p.h;
+      setSphereFinish(p.finish);
+    }
+
+    function setSphereFinish(finish) {
+      currentFinish = finish;
+      const labels = {
+        uvgrid: '哑光喷粉 + UV 立体格纹',
+        frosted: '模具咬花磨砂塑料',
+        cdmetal: 'CNC 同心圆 CD 纹金属',
+        ceramic: '高光等离子陶瓷',
+        carbon: '碳纤维编织清漆'
+      };
+      document.getElementById('sphere-finish-label').textContent = labels[finish] || finish;
+
+      document.querySelectorAll('.finish-btn').forEach(btn => {
+        const active = btn.dataset.finish === finish;
+        const spanClass = btn.dataset.finish === 'carbon' ? ' sm:col-span-2' : '';
+        if (active) {
+          btn.className = `finish-btn px-2.5 py-2 rounded-xl text-[11px] font-medium border border-studio-ink bg-studio-ink text-white transition-all text-left${spanClass}`;
+        } else {
+          btn.className = `finish-btn px-2.5 py-2 rounded-xl text-[11px] font-medium border border-studio-border bg-studio-bg text-studio-muted hover:text-studio-ink transition-all text-left${spanClass}`;
+        }
+      });
+      updateColorLab();
+    }
+
+    function updateColorLab() {
+      const L = Number(document.getElementById('input-l').value);
+      const C = Number(document.getElementById('input-c').value);
+      const h = Number(document.getElementById('input-h').value);
+
+      document.getElementById('label-l').textContent = L;
+      document.getElementById('label-c').textContent = C;
+      document.getElementById('label-h').textContent = `${h}°`;
+
+      const { R, G, B, a, b, hex } = lchToRgb(L, C, h);
+
+      document.getElementById('sim-hex-badge').textContent = hex;
+      document.getElementById('readout-lab').textContent = `L* ${L.toFixed(1)} · a* ${a.toFixed(1)} · b* ${b.toFixed(1)}`;
+      document.getElementById('readout-lch').textContent = `L* ${L.toFixed(1)} · C* ${C.toFixed(1)} · h° ${h}°`;
+      document.getElementById('readout-munsell').textContent = approxMunsell(L, C, h);
+
+      const sphere = document.getElementById('cmf-sphere');
+      const shading = document.getElementById('sphere-shading');
+      const texture = document.getElementById('sphere-texture');
+      const specular = document.getElementById('sphere-specular');
+
+      sphere.style.backgroundColor = `rgb(${R}, ${G}, ${B})`;
+      texture.className = 'absolute inset-0 pointer-events-none';
+      specular.style.background = 'none';
+
+      if (currentFinish === 'uvgrid') {
+        shading.style.background = 'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.36) 100%)';
+        texture.classList.add('finish-uvgrid');
+      } else if (currentFinish === 'frosted') {
+        shading.style.background = 'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 48%, rgba(0,0,0,0.34) 100%)';
+        texture.classList.add('finish-frosted');
+      } else if (currentFinish === 'cdmetal') {
+        shading.style.background = 'radial-gradient(circle at 32% 26%, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.04) 45%, rgba(0,0,0,0.52) 100%)';
+        texture.classList.add('finish-cdmetal');
+        specular.style.background = 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.25) 0%, transparent 18%)';
+      } else if (currentFinish === 'ceramic') {
+        shading.style.background = 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.06) 40%, rgba(0,0,0,0.55) 100%)';
+        texture.classList.add('finish-ceramic');
+        specular.style.background = 'radial-gradient(ellipse at 28% 22%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0) 28%)';
+      } else if (currentFinish === 'carbon') {
+        shading.style.background = 'radial-gradient(circle at 32% 26%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.56) 100%)';
+        texture.classList.add('finish-carbon');
+        specular.style.background = 'radial-gradient(ellipse at 30% 24%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 32%)';
+      }
+    }
+
+    // 页面加载初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      selectPart(1);
+      switchDetailView(1);
+      updateColorLab();
+    });
+  </script>
 </body>
 </html>
