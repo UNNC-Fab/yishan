@@ -26,6 +26,31 @@
       background: #475569;
       border-radius: 8px;
     }
+
+    .prototype-demo-layout {
+      display: grid;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .prototype-demo-video {
+      width: 100%;
+      max-width: 16rem;
+      margin-inline: auto;
+      background: #0f172a;
+      aspect-ratio: 9 / 16;
+      object-fit: contain;
+    }
+    .research-cards {
+      display: grid;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+    @media (min-width: 640px) {
+      .prototype-demo-layout { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .research-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     /* 打印 / 导出 PDF 样式优化 */
     @media print {
       .no-print { display: none !important; }
@@ -88,7 +113,7 @@
         </h1>
 
         <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-          本网页整合了本次课程的全部实验内容：涵盖开源硬件理论、Tinkercad 电路搭建与流水灯实验、融合多路传感器与执行器的<strong>智能环境监测仪（Output + Input 合三为一）</strong>，以及面向最终Fablab课题<strong>「语音控制定点导览机器人」</strong>的跨平台开源项目深度对标。
+          本网页整合了本次课程的实验内容，涵盖开源硬件理论、Tinkercad 电路搭建与流水灯实验、融合多路传感器与执行器的<strong>智能环境监测仪</strong>、使用 Arduino UNO R4 WiFi 搭建的<strong>实物感应门与温度指示灯</strong>，以及面向最终 Fablab 课题<strong>「语音控制定点导览机器人」</strong>的跨平台开源项目对标。
         </p>
 
         <!-- 信息（点击即可直接编辑） -->
@@ -113,6 +138,9 @@
           </a>
           <a href="#env-monitor" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition">
             查看综合实验代码
+          </a>
+          <a href="#physical-sensor-gate" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition">
+            查看实物演示与代码
           </a>
         </div>
       </div>
@@ -493,184 +521,360 @@ void loop() {
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 第四部分：期末项目开源案例对比分析（跨平台真实外链） -->
-    <!-- ========================================================= -->
-    <section id="final-project" class="space-y-6 scroll-mt-20">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
+    <!-- 实物实验 -->
+    <section id="physical-sensor-gate" class="space-y-6 scroll-mt-20" aria-labelledby="physical-sensor-gate-title">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Part 04 · Final Project Research</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">期末课题开源对标：语音控制定点导览机器人</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Physical Prototype</span>
+          <h2 id="physical-sensor-gate-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">实物实验 · 感应门与温度指示灯</h2>
         </div>
-        <span class="text-xs text-slate-500">覆盖要求：Compare Similar Open Source Projects (Advantages &amp; Disadvantages)</span>
+        <p class="text-sm text-slate-600">Arduino UNO R4 WiFi · 2 路输入 / 2 路输出</p>
       </div>
 
-      <!-- 课题流程概览 -->
-      <div class="bg-gradient-to-r from-indigo-50 via-purple-50 to-teal-50 rounded-2xl p-6 border border-indigo-100">
-        <div class="text-sm font-bold text-slate-900 mb-3">本组期末目标闭环（不局限于单一硬件平台，兼顾语音 + 点位识别 + 讲解）</div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
-          <div class="bg-white/90 rounded-xl p-4 border border-white shadow-sm">
-            <div class="font-bold text-indigo-700 mb-1">① 语音指令输入</div>
-            <p class="text-slate-600">观众说出目标展区名称（如“去 1 号展台”），语音模块解析出目标点位 ID。</p>
+      <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm prototype-demo-layout" aria-labelledby="prototype-demo-title">
+        <video class="prototype-demo-video rounded-xl" aria-labelledby="prototype-demo-title" aria-describedby="prototype-demo-summary"
+               width="720" height="1280" controls playsinline preload="metadata" poster="images/arduino-sensor-gate/prototype-demo-poster.webp">
+          <source src="videos/arduino-sensor-gate/prototype-demo.mp4" type="video/mp4">
+          你的浏览器可通过旁边的链接打开 MP4。
+        </video>
+        <div class="space-y-4">
+          <h3 id="prototype-demo-title" class="text-lg font-bold text-slate-900">实物演示视频</h3>
+          <p id="prototype-demo-summary" class="text-sm leading-relaxed text-slate-700">约 12 秒。前半段展示手靠近时舵机摇臂转动、移开后复位。后半段记录 Arduino IDE 串口输出。</p>
+          <dl class="grid gap-3 text-sm">
+            <div class="rounded-xl bg-emerald-50 p-4">
+              <dt class="font-semibold text-emerald-900">手靠近 · 串口测得约 7.6–7.9 cm</dt>
+              <dd class="mt-1 text-slate-700"><code class="font-mono">LED=ON</code>，<code class="font-mono">gate=OPEN</code></dd>
+            </div>
+            <div class="rounded-xl bg-slate-100 p-4">
+              <dt class="font-semibold text-slate-900">手移开 · 串口显示约 344 cm 的回波</dt>
+              <dd class="mt-1 text-slate-700"><code class="font-mono">LED=OFF</code>，<code class="font-mono">gate=CLOSED</code></dd>
+            </div>
+          </dl>
+          <p class="text-sm leading-relaxed text-slate-700">视频中的温度字段仍为 <code class="font-mono">tempC=unavailable</code>。测距触发的舵机动作可从画面查看，LED 的切换由串口状态记录。升温熄灯留待复测。</p>
+          <a href="videos/arduino-sensor-gate/prototype-demo.mp4" class="inline-flex text-sm font-semibold text-indigo-700 hover:underline" target="_blank" rel="noopener noreferrer">打开原始 MP4</a>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 items-start gap-6">
+        <figure class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <a href="images/arduino-sensor-gate/prototype-overview.webp" aria-label="查看实物接线全图">
+            <img src="images/arduino-sensor-gate/prototype-overview.webp" width="1680" height="1260" loading="lazy" decoding="async" alt="UNO R4 WiFi 在左侧，面包板和透明 LED 在右侧，SG90 和 HC-SR04 在前方" class="w-full h-auto block">
+          </a>
+          <figcaption class="px-4 py-3 text-sm text-slate-600">面包板上端是透明 LED，下端是 DS18B20。SG90 和 HC-SR04 摆放在主板与面包板前方。</figcaption>
+        </figure>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">输入如何控制输出</h3>
+          <div class="rounded-xl bg-emerald-50 p-4 space-y-1">
+            <h4 class="font-semibold text-emerald-900">HC-SR04 测距 → 开门与亮灯</h4>
+            <p class="text-sm text-slate-700 leading-relaxed">有效距离在 15 cm 以内时，舵机从关闭角度 20° 转到开启角度 80°，同时开启 LED 的距离条件。距离达到 18 cm 或回波中断后，程序等待约 0.4 秒再关门和关灯。</p>
           </div>
-          <div class="bg-white/90 rounded-xl p-4 border border-white shadow-sm">
-            <div class="font-bold text-purple-700 mb-1">② 自主行进与点位识别</div>
-            <p class="text-slate-600">机器人沿规划路线行驶并避障，通过 RFID / 二维码 / 激光点位确认精准到达目标。</p>
+          <div class="rounded-xl bg-indigo-50 p-4 space-y-1">
+            <h4 class="font-semibold text-indigo-900">DS18B20 测温 → 升温熄灯</h4>
+            <p class="text-sm text-slate-700 leading-relaxed">开门时，有效温度达到 28.0 °C 会熄灯，降到 27.5 °C 可重新亮灯。两个阈值之间保留上一次温度判定。温度读数暂时失效时，LED 跟随开关门状态，仍可验证输出。</p>
           </div>
-          <div class="bg-white/90 rounded-xl p-4 border border-white shadow-sm">
-            <div class="font-bold text-emerald-700 mb-1">③ 停靠与自动讲解</div>
-            <p class="text-slate-600">抵达目标点位后自动刹车，触发对应展品的语音播报（MP3/TTS）与屏幕图文展示。</p>
-          </div>
+          <p class="text-sm text-amber-900 rounded-xl bg-amber-50 border border-amber-200 p-3"><strong>实测状态</strong> · 联动程序已通过 UNO R4 WiFi 编译。视频记录了测距触发的两种输出状态。DS18B20 的有效温度读数及升温熄灯仍待复测。</p>
         </div>
       </div>
 
-      <!-- 四个跨平台真实开源项目对比表（含直接外链跳转） -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-slate-900">接线核对</h3>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-900 text-slate-100 text-xs uppercase tracking-wider">
-                <th class="py-4 px-5 w-1/4">开源项目与直达链接</th>
-                <th class="py-4 px-5 w-1/5">核心技术栈（跨平台）</th>
-                <th class="py-4 px-5 w-1/5">优点 (Advantages)</th>
-                <th class="py-4 px-5 w-1/5">缺点 (Disadvantages)</th>
-                <th class="py-4 px-5">与本组相关性与启发</th>
+          <table class="w-full text-sm text-left border-collapse" aria-label="感应门实物接线">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th scope="col" class="py-2.5 px-3">元件</th>
+                <th scope="col" class="py-2.5 px-3">UNO R4 WiFi</th>
+                <th scope="col" class="py-2.5 px-3">接线说明</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 text-slate-700">
-              <!-- 项目 1：IIT R1 Tour Guide Robot -->
-              <tr class="hover:bg-slate-50/80 align-top">
-                <td class="py-4 px-5 space-y-2">
-                  <div class="font-bold text-slate-900">1. hsp-iit / tour-guide-robot</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-[10px] font-bold">相关性 ★★★★★</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">ROS2 / YARP</span>
-                  </div>
-                  <a href="https://github.com/hsp-iit/tour-guide-robot" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
-                    前往 GitHub 仓库
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                    </svg>
-                  </a>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1">
-                  <div>• 意大利理工学院 (IIT) 开源导览栈</div>
-                  <div>• ROS2 + YARP + RPLidar 激光导航</div>
-                  <div>• Porcupine 语音唤醒 + TTS 讲解</div>
-                  <div>• JSON 定义兴趣点 (PoI) 与讲解词</div>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1.5 text-emerald-800">
-                  <div>✓ 架构最完整：涵盖语音唤醒、点位管理（Tour Manager）、自主导航与讲解</div>
-                  <div>✓ 支持用 JSON 灵活配置各展区点位和解说文本</div>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1.5 text-rose-700">
-                  <div>✗ 硬件门槛高（需激光雷达、Ubuntu 工控机/高配硬件）</div>
-                  <div>✗ 依赖云端语音服务与复杂 ROS2 环境部署</div>
-                </td>
-                <td class="py-4 px-5 text-xs text-slate-600">
-                  直接借鉴其<strong>「JSON 点位表 + Tour Manager 状态机」</strong>设计思想：把每个点位编号与对应讲解内容解耦管理。
-                </td>
-              </tr>
-
-              <!-- 项目 2：ESP32 TensorFlow Lite Voice Controlled Robot -->
-              <tr class="hover:bg-slate-50/80 align-top">
-                <td class="py-4 px-5 space-y-2">
-                  <div class="font-bold text-slate-900">2. atomic14 / voice-controlled-robot</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">相关性 ★★★★☆</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">ESP32 / TinyML</span>
-                  </div>
-                  <a href="https://github.com/atomic14/voice-controlled-robot" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
-                    前往 GitHub 仓库
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                    </svg>
-                  </a>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1">
-                  <div>• ESP32 主控 + TensorFlow Lite 模型</div>
-                  <div>• INMP441 I2S 数字麦克风</div>
-                  <div>• FS90R 连续旋转舵机底盘</div>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1.5 text-emerald-800">
-                  <div>✓ <strong>纯本地离线语音识别</strong>，无需联网和手机 App</div>
-                  <div>✓ 硬件成本极低，提供完整 3D 打印外壳与模型训练 Notebook</div>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1.5 text-rose-700">
-                  <div>✗ 仅支持少量关键词（前后左右），无点位识别与讲解播报</div>
-                  <div>✗ 嘈杂展馆环境下自训练小模型抗噪能力有限</div>
-                </td>
-                <td class="py-4 px-5 text-xs text-slate-600">
-                  证明了<strong>边缘端离线语音控制</strong>的可行性；本组可采用 ESP32 或专用离线语音芯片直接识别点位指令。
-                </td>
-              </tr>
-
-              <!-- 项目 3：The Guide Robot (Hackster.io) -->
-              <tr class="hover:bg-slate-50/80 align-top">
-                <td class="py-4 px-5 space-y-2">
-                  <div class="font-bold text-slate-900">3. The Guide Robot (博物馆导览车)</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">相关性 ★★★★☆</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">Raspberry Pi</span>
-                  </div>
-                  <a href="https://www.hackster.io/robotics/the-guide-robot-f126be" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
-                    前往 Hackster.io 详情页
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                    </svg>
-                  </a>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1">
-                  <div>• Raspberry Pi 3B + Python</div>
-                  <div>• 红外循迹传感器 + 直流电机驱动</div>
-                  <div>• Espeak TTS 文本转语音 + 功放喇叭</div>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1.5 text-emerald-800">
-                  <div>✓ 紧扣博物馆展品介绍场景，结构清晰、开发周期短</div>
-                  <div>✓ 使用 TTS 引擎可直接将文本转语音，改讲解词极方便</div>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1.5 text-rose-700">
-                  <div>✗ 需人工通过 Telegram 发指令停靠，无法自主识别到达了哪个点位</div>
-                  <div>✗ Espeak 合成机械音较重，听感不如预录音频自然</div>
-                </td>
-                <td class="py-4 px-5 text-xs text-slate-600">
-                  在它的循迹与语音播报基础上，我们增加<strong>地面 RFID/二维码点位识别</strong>，实现全自动精准停靠讲解。
-                </td>
-              </tr>
-
-              <!-- 项目 4：Robot-Computer-Vision (RPi + Arduino + Voice) -->
-              <tr class="hover:bg-slate-50/80 align-top">
-                <td class="py-4 px-5 space-y-2">
-                  <div class="font-bold text-slate-900">4. roshan151 / Robot-Computer-Vision</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">相关性 ★★★★☆</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">RPi + Arduino + AI</span>
-                  </div>
-                  <a href="https://github.com/roshan151/Robot-Computer-Vision" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
-                    前往 GitHub 仓库
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                    </svg>
-                  </a>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1">
-                  <div>• 上位机：Raspberry Pi + 实时语音大模型 + 摄像头视觉识别</div>
-                  <div>• 下位机：Arduino 负责电机 PID、编码器与急停控制</div>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1.5 text-emerald-800">
-                  <div>✓ <strong>上下位机分层清晰</strong>：AI 语音卡顿不会影响底层运动安全与急停</div>
-                  <div>✓ 融合视觉与自然语音对话，可识别展品并自由问答</div>
-                </td>
-                <td class="py-4 px-5 text-xs space-y-1.5 text-rose-700">
-                  <div>✗ 多设备联调复杂，且实时语音模型依赖稳定高速网络</div>
-                </td>
-                <td class="py-4 px-5 text-xs text-slate-600">
-                  非常优秀的工程架构参考：如果后期升级为<strong>视觉识别展品 + 智能问答</strong>，可采用此「树莓派/ESP32 + Arduino」分工模式。
-                </td>
-              </tr>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr><th scope="row" class="py-2.5 px-3 font-semibold">DS18B20</th><td class="py-2.5 px-3 font-mono text-indigo-700">D4</td><td class="py-2.5 px-3">DQ 接 D4，GND 共地。排查时把 VDD 单独接 Arduino 5 V，并在 DQ 与该 5 V 之间接 4.7 kΩ 上拉电阻。</td></tr>
+              <tr><th scope="row" class="py-2.5 px-3 font-semibold">HC-SR04</th><td class="py-2.5 px-3 font-mono text-indigo-700">A1 / A2</td><td class="py-2.5 px-3">TRIG 接 A1，ECHO 接 A2。VCC 按手上模块的额定电压核对。</td></tr>
+              <tr><th scope="row" class="py-2.5 px-3 font-semibold">透明 LED</th><td class="py-2.5 px-3 font-mono text-indigo-700">D5</td><td class="py-2.5 px-3">D5 经限流电阻控制 LED，回路接 GND。</td></tr>
+              <tr><th scope="row" class="py-2.5 px-3 font-semibold">SG90</th><td class="py-2.5 px-3 font-mono text-indigo-700">D11</td><td class="py-2.5 px-3">信号接 D11。实测前用独立 5 V 电源为舵机供电，电源负极与 Arduino 共地。</td></tr>
             </tbody>
           </table>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <figure class="rounded-xl overflow-hidden border border-slate-200">
+            <a href="images/arduino-sensor-gate/arduino-pin-closeup.webp" aria-label="放大 Arduino 针脚近照">
+              <img src="images/arduino-sensor-gate/arduino-pin-closeup.webp" width="1920" height="1440" loading="lazy" decoding="async" alt="Arduino 排针近照，显示 D4、D5、D11 和 A1、A2 插头位置" class="w-full h-auto block">
+            </a>
+            <figcaption class="px-3 py-2 text-sm text-slate-600">主板排针近照</figcaption>
+          </figure>
+          <figure class="rounded-xl overflow-hidden border border-slate-200">
+            <a href="images/arduino-sensor-gate/breadboard-closeup.webp" aria-label="放大面包板近照">
+              <img src="images/arduino-sensor-gate/breadboard-closeup.webp" width="1920" height="1440" loading="lazy" decoding="async" alt="面包板另一侧近照，显示透明 LED、限流电阻和面包板供电轨" class="w-full h-auto block">
+            </a>
+            <figcaption class="px-3 py-2 text-sm text-slate-600">面包板和供电排针近照</figcaption>
+          </figure>
+        </div>
+        <figure class="rounded-xl border border-slate-200 overflow-hidden">
+          <a href="images/arduino-sensor-gate/wiring-reference.svg" aria-label="打开完整彩色接线图">
+            <img src="images/arduino-sensor-gate/wiring-reference.svg" width="1480" height="1030" loading="lazy" decoding="async" alt="按实物相对位置绘制的接线图，红色为电源，黑色为地，五根信号线分色标注" class="w-full h-auto block">
+          </a>
+          <figcaption class="px-3 py-2 text-sm text-slate-600">照片对应的接线参考图。红色表示电源，黑色表示 GND。图中的供电路径来自照片，通电前还需核对。</figcaption>
+        </figure>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">从接线到编译</h3>
+          <ol class="list-decimal pl-5 space-y-2 text-sm leading-relaxed text-slate-700">
+            <li>用实物全图确定元件摆位，再沿线对照模块和主板丝印，从两张近照核对五个信号针脚。</li>
+            <li>在 Tinkercad 中摆放元件并开始按红黑配色布线。模型库使用 Uno R3 对应同名针脚，用 TMP36 标记温度传感器位置。实物 DS18B20 使用数字 1-Wire 读取。</li>
+            <li>Arduino IDE 首次编译找不到 <code class="font-mono">DallasTemperature.h</code>。安装 DallasTemperature、OneWire 和 Servo 后，补齐草稿末尾缺失的 <code class="font-mono">setup()</code> 和 <code class="font-mono">loop()</code>，并在 IDE 中保存和重新验证。</li>
+          </ol>
+          <div class="flex flex-wrap gap-3">
+            <a href="downloads/SensorGate/SensorGate.ino" download class="inline-flex px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">下载 Arduino 程序</a>
+            <a href="https://www.tinkercad.com/things/91FPbJkxaqF/editel?returnTo=%2Fdashboard" target="_blank" rel="noopener noreferrer" class="inline-flex px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">打开实物布线项目</a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900">实物复测</h3>
+          <p class="text-sm leading-relaxed text-slate-700">在 Arduino IDE 选择 UNO R4 WiFi 和已识别的 COM15，上传后用 115200 波特率观察串口。以下为复测步骤和预期行为。</p>
+          <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed text-slate-700">
+            <li>温度暂时不可用时，把手放在约 10 cm 处，检查串口是否显示 <code class="font-mono">gate=OPEN</code> 和 <code class="font-mono">LED=ON</code>。移到约 25 cm 处，检查舵机回位和 LED 熄灭。</li>
+            <li>温度恢复后，将平整物体保持在超声波前方约 10 cm。捏住 DS18B20 的黑色外壳，观察达到 28.0 °C 时熄灯。松手后检查温度降到 27.5 °C 时重新亮灯。</li>
+            <li>移开反射物或遮挡回波，检查串口的无有效回波状态和舵机回位。</li>
+          </ul>
+          <p class="text-sm text-slate-700 leading-relaxed"><code class="font-mono">tempC=unavailable</code> 表示当前没有有效温度读数，先核对 D4、VDD、GND 和 4.7 kΩ 上拉。温度支路的 5 V 与照片上的 3.3 V 正轨需分开。若串口显示 <code class="font-mono">LED=ON</code> 而灯仍暗，检查 LED 极性、串联电阻和 GND 回路。</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-md border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-800/80 border-b border-slate-700">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 id="sensor-gate-code-title" class="text-sm font-semibold text-slate-100">SensorGate.ino · UNO R4 WiFi</h3>
+            <span id="badge-sensor-gate" class="hidden px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-400/30">已修改</span>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="resetCode('code-sensor-gate', 'badge-sensor-gate')" class="px-3 py-1.5 rounded-lg bg-slate-700/80 hover:bg-amber-600 text-slate-200 hover:text-white text-xs font-medium transition">复位</button>
+            <button type="button" onclick="copyCode('code-sensor-gate', '实物程序已复制，可粘贴到 Arduino IDE。')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">复制代码</button>
+          </div>
+        </div>
+        <p id="sensor-gate-code-help" class="px-4 py-2 bg-slate-800/40 border-b border-slate-700 text-xs leading-relaxed text-slate-300 no-print">可直接修改下方代码。收到有效室温读数后，可把熄灯阈值 <code class="font-mono">LED_OFF_C</code> 设为室温以上约 2 °C，亮灯阈值 <code class="font-mono">LED_ON_C</code> 比它低 0.5 °C。复制修改后的代码，在 Arduino IDE 重新上传生效。</p>
+        <textarea id="code-sensor-gate" aria-labelledby="sensor-gate-code-title" aria-describedby="sensor-gate-code-help" spellcheck="false" wrap="off" rows="28" oninput="markCodeModified('code-sensor-gate', 'badge-sensor-gate')" class="code-editor block w-full bg-slate-900 p-4 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed outline-none resize-y focus:bg-slate-900/95">#include &lt;Arduino.h&gt;
+#include &lt;DallasTemperature.h&gt;
+#include &lt;OneWire.h&gt;
+#include &lt;Servo.h&gt;
+
+// Arduino UNO R4 WiFi pins for the physical build.
+const int TEMPERATURE_PIN = 4;
+const int LED_PIN = 5;
+const int SERVO_PIN = 11;
+const int TRIG_PIN = A1;
+const int ECHO_PIN = A2;
+
+const float LED_ON_C = 27.5;
+const float LED_OFF_C = 28.0;
+const float OPEN_DISTANCE_CM = 15.0;
+const float CLOSE_DISTANCE_CM = 18.0;
+const int CLOSED_ANGLE = 20;
+const int OPEN_ANGLE = 80;
+
+const unsigned long PING_INTERVAL_MS = 70;
+const unsigned long ECHO_TIMEOUT_US = 25000;
+const unsigned long CLOSE_DELAY_MS = 400;
+const unsigned long TEMPERATURE_CONVERSION_MS = 750;
+const unsigned long REPORT_INTERVAL_MS = 500;
+
+OneWire temperatureWire(TEMPERATURE_PIN);
+DallasTemperature temperatureSensor(&amp;temperatureWire);
+Servo gateServo;
+
+bool gateOpen = false;
+bool ledOn = false;
+bool temperatureAllowsLight = true;
+bool distanceValid = false;
+bool temperatureValid = false;
+float distanceCm = 0.0;
+float temperatureC = 0.0;
+unsigned long lastPingAt = 0;
+unsigned long lastNearAt = 0;
+unsigned long conversionStartedAt = 0;
+unsigned long lastReportAt = 0;
+
+void readDistance(unsigned long now) {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  const unsigned long echoUs = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
+  distanceCm = echoUs * 0.0343f / 2.0f;
+  distanceValid = distanceCm &gt;= 2.0f &amp;&amp; distanceCm &lt;= 400.0f;
+
+  if (!gateOpen &amp;&amp; distanceValid &amp;&amp; distanceCm &lt;= OPEN_DISTANCE_CM) {
+    gateServo.write(OPEN_ANGLE);
+    gateOpen = true;
+    lastNearAt = now;
+  } else if (gateOpen &amp;&amp; distanceValid &amp;&amp; distanceCm &lt; CLOSE_DISTANCE_CM) {
+    lastNearAt = now;
+  } else if (gateOpen &amp;&amp; now - lastNearAt &gt;= CLOSE_DELAY_MS) {
+    // Allow a short gap in echoes before closing the gate.
+    gateServo.write(CLOSED_ANGLE);
+    gateOpen = false;
+  }
+}
+
+void readTemperature() {
+  temperatureC = temperatureSensor.getTempCByIndex(0);
+  temperatureValid = temperatureC &gt;= -55.0f &amp;&amp; temperatureC &lt;= 125.0f;
+
+  if (temperatureValid &amp;&amp; temperatureC &gt;= LED_OFF_C) {
+    temperatureAllowsLight = false;
+  } else if (temperatureValid &amp;&amp; temperatureC &lt;= LED_ON_C) {
+    temperatureAllowsLight = true;
+  }
+
+  temperatureSensor.requestTemperatures();
+  conversionStartedAt = millis();
+}
+
+void reportReadings() {
+  Serial.print("tempC=");
+  if (temperatureValid) {
+    Serial.print(temperatureC, 1);
+  } else {
+    Serial.print("unavailable");
+  }
+
+  Serial.print("  distanceCm=");
+  if (distanceValid) {
+    Serial.print(distanceCm, 1);
+  } else {
+    Serial.print("no valid echo");
+  }
+
+  Serial.print(ledOn ? "  LED=ON" : "  LED=OFF");
+  Serial.println(gateOpen ? "  gate=OPEN" : "  gate=CLOSED");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+  pinMode(TRIG_PIN, OUTPUT);
+  digitalWrite(TRIG_PIN, LOW);
+  pinMode(ECHO_PIN, INPUT);
+
+  gateServo.attach(SERVO_PIN);
+  gateServo.write(CLOSED_ANGLE);
+
+  temperatureSensor.begin();
+  // Let ultrasonic measurements continue while the DS18B20 converts.
+  temperatureSensor.setWaitForConversion(false);
+  temperatureSensor.requestTemperatures();
+  conversionStartedAt = millis();
+}
+
+void loop() {
+  const unsigned long now = millis();
+  if (now - lastPingAt &gt;= PING_INTERVAL_MS) {
+    lastPingAt = now;
+    readDistance(now);
+  }
+  if (now - conversionStartedAt &gt;= TEMPERATURE_CONVERSION_MS) {
+    readTemperature();
+  }
+  // With no valid temperature, the distance sensor can still demonstrate the LED.
+  const bool nextLedOn = gateOpen &amp;&amp; (!temperatureValid || temperatureAllowsLight);
+  if (nextLedOn != ledOn) {
+    ledOn = nextLedOn;
+    digitalWrite(LED_PIN, ledOn ? HIGH : LOW);
+  }
+  if (now - lastReportAt &gt;= REPORT_INTERVAL_MS) {
+    lastReportAt = now;
+    reportReadings();
+  }
+}
+</textarea>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 第四部分 · 期末课题开源对标 -->
+    <section id="final-project" class="space-y-6 scroll-mt-20" aria-labelledby="final-project-title">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Part 04 · Final Project Research</span>
+        <h2 id="final-project-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">期末课题开源对标：语音控制定点导览机器人</h2>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">观众说出目标展点，机器人导航到指定位置，到站后播放讲解。以下三个案例按这条流程排列，版本均有 2026 年的公开发布记录。</p>
+      </div>
+
+      <div class="research-cards">
+        <article class="flex flex-col bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <img src="images/final-project/whisper-voice-command.webp" width="960" height="540" loading="lazy" decoding="async" alt="语音波形转成文字指令“带我去 B 展点”的应用示意" class="w-full h-auto block">
+          <div class="flex flex-col flex-1 p-5 gap-3">
+            <div>
+              <p class="text-sm font-semibold text-indigo-700">语音输入</p>
+              <h3 class="text-xl font-bold text-slate-900 mt-1">whisper.cpp</h3>
+              <p class="text-xs text-slate-600 mt-1">v1.9.6 · <time datetime="2026-11-23">2026-11-23</time> · MIT</p>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">麦克风示例将实时语音转为文字，可在本机运行。</p>
+            <dl class="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <div><dt class="inline font-semibold text-slate-900">优点</dt> <dd class="inline">可使用 CPU 识别，也可选量化模型降低内存占用。</dd></div>
+              <div><dt class="inline font-semibold text-slate-900">限制</dt> <dd class="inline">现场噪声和口音会影响识别，需在目标设备测延迟和误识别。</dd></div>
+              <div><dt class="inline font-semibold text-slate-900">课题用法</dt> <dd class="inline">用多语言模型识别中文，将“去 B 展点”等约定指令映射到点位 ID。</dd></div>
+            </dl>
+            <div class="flex flex-wrap gap-3 pt-2 text-sm font-semibold text-indigo-700">
+              <a href="https://github.com/ggml-org/whisper.cpp/blob/v1.9.6/examples/stream/README.md" target="_blank" rel="noopener noreferrer" class="hover:underline">麦克风示例</a>
+              <a href="https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.6" target="_blank" rel="noopener noreferrer" class="hover:underline">发布记录</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="flex flex-col bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <img src="images/final-project/nav2-waypoints.webp" width="960" height="540" loading="lazy" decoding="async" alt="展厅平面图上，机器人沿虚线绕过障碍到达 B 展点的应用示意" class="w-full h-auto block">
+          <div class="flex flex-col flex-1 p-5 gap-3">
+            <div>
+              <p class="text-sm font-semibold text-indigo-700">点位导航</p>
+              <h3 class="text-xl font-bold text-slate-900 mt-1">Nav2 Waypoint Follower</h3>
+              <p class="text-xs text-slate-600 mt-1">Lyrical 1.5.3-1 · <time datetime="2026-10-17">2026-10-17</time> · Apache-2.0</p>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">接收一组地图点位，按指定顺序导航，并返回未到达的点位。</p>
+            <dl class="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <div><dt class="inline font-semibold text-slate-900">优点</dt> <dd class="inline">可获取当前点位反馈，能用插件定义到站后的动作。</dd></div>
+              <div><dt class="inline font-semibold text-slate-900">限制</dt> <dd class="inline">需要配置 ROS 2 底盘接口、地图和定位，也要在展厅验证避障。</dd></div>
+              <div><dt class="inline font-semibold text-slate-900">课题用法</dt> <dd class="inline">把 B 展点 ID 转为地图坐标，到站成功后触发讲解。</dd></div>
+            </dl>
+            <div class="flex flex-wrap gap-3 pt-2 text-sm font-semibold text-indigo-700">
+              <a href="https://github.com/ros-navigation/navigation2/blob/main/nav2_waypoint_follower/README.md" target="_blank" rel="noopener noreferrer" class="hover:underline">导航示例</a>
+              <a href="https://github.com/ros2-gbp/navigation2-release#navigation2-lyrical---153-1" target="_blank" rel="noopener noreferrer" class="hover:underline">发布记录</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="flex flex-col bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <img src="images/final-project/piper-audio-guide.webp" width="960" height="540" loading="lazy" decoding="async" alt="展品讲解稿转换成扬声器播放的音频波形示意" class="w-full h-auto block">
+          <div class="flex flex-col flex-1 p-5 gap-3">
+            <div>
+              <p class="text-sm font-semibold text-indigo-700">到站讲解</p>
+              <h3 class="text-xl font-bold text-slate-900 mt-1">Piper</h3>
+              <p class="text-xs text-slate-600 mt-1">v1.8.0 · <time datetime="2026-09-04">2026-09-04</time> · GPL-3.0-or-later</p>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">用本地语音模型把展品介绍稿合成为可播放的 WAV 音频。</p>
+            <dl class="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <div><dt class="inline font-semibold text-slate-900">优点</dt> <dd class="inline">可提前生成各展点音频，现场播放时无需连接云端。</dd></div>
+              <div><dt class="inline font-semibold text-slate-900">限制</dt> <dd class="inline">选中文音色时需试听专有名词，并核对语音模型许可。</dd></div>
+              <div><dt class="inline font-semibold text-slate-900">课题用法</dt> <dd class="inline">按展点 ID 存放音频，到站后播放对应讲解。</dd></div>
+            </dl>
+            <div class="flex flex-wrap gap-3 pt-2 text-sm font-semibold text-indigo-700">
+              <a href="https://github.com/OHF-Voice/piper1-gpl/blob/v1.8.0/docs/CLI.md" target="_blank" rel="noopener noreferrer" class="hover:underline">合成示例</a>
+              <a href="https://github.com/OHF-Voice/piper1-gpl/releases/tag/v1.8.0" target="_blank" rel="noopener noreferrer" class="hover:underline">发布记录</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="bg-indigo-50 rounded-2xl p-5 border border-indigo-100 space-y-2">
+        <h3 class="font-bold text-slate-900">把三段流程接起来</h3>
+        <p class="text-sm leading-relaxed text-slate-700">语音指令匹配展点后发送导航目标。定位确认到站后播放该点讲解。如果未识别到有效展点，就请观众重说。如果导航失败，就提示无法到达。</p>
+        <p class="text-sm leading-relaxed text-slate-700">2026 年的 DialoStack 提供了 ROS 2 语音交互与展品讲解的集成示例，可参考它如何启动讲解和处理听众打断。 <a href="https://github.com/aquintan4/DialoStack" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">查看 DialoStack 源码</a></p>
+        <p class="text-xs text-slate-600">配图为课题应用示意。版本日期沿用项目发布记录，资料核对于 2026-12-03。</p>
       </div>
     </section>
 
@@ -752,23 +956,36 @@ void loop() {
       }
     }
 
-    // 5. 复制代码功能（复制用户修改后的最新代码，使用兼容性最好的 document.execCommand('copy')）
-    function copyCode(elementId) {
+    // 5. 复制代码功能（复制用户修改后的最新代码）
+    async function copyCode(elementId, successMessage = '当前代码已复制，可直接粘贴到 Tinkercad 中运行！') {
       try {
         const codeElement = document.getElementById(elementId);
         if (!codeElement) return;
         const textToCopy = codeElement.tagName === 'TEXTAREA' ? codeElement.value : codeElement.innerText;
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(textToCopy);
+            showToast(successMessage);
+            return;
+          } catch {
+            // Also support browsers that block the Clipboard API.
+          }
+        }
 
         const tempTextarea = document.createElement('textarea');
         tempTextarea.value = textToCopy;
+        tempTextarea.readOnly = true;
         tempTextarea.style.position = 'fixed';
         tempTextarea.style.left = '-9999px';
         document.body.appendChild(tempTextarea);
-        tempTextarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempTextarea);
+        try {
+          tempTextarea.select();
+          if (!document.execCommand('copy')) throw new Error('Copy was rejected');
+        } finally {
+          tempTextarea.remove();
+        }
 
-        showToast('当前代码已复制，可直接粘贴到 Tinkercad 中运行！');
+        showToast(successMessage);
       } catch (err) {
         showToast('复制失败，请手动选中代码复制');
       }

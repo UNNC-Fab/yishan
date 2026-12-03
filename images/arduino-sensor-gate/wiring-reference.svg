@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1030" viewBox="0 0 1480 1030" role="img" aria-labelledby="title description">
+  <title id="title">Arduino 感应小门接线图</title>
+  <desc id="description">按实物照片绘制的 Arduino UNO R4 WiFi、面包板、DS18B20、HC-SR04、LED 和 SG90 布线参考。红线为电源，黑线为地。面包板正轨在照片中接 3.3V，舵机正极直接接 Arduino 5V。</desc>
+  <defs>
+    <pattern id="holes" width="18" height="18" patternUnits="userSpaceOnUse">
+      <rect x="6" y="6" width="5" height="5" rx="1.4" fill="#dbded8"/>
+    </pattern>
+    <path id="led-wire" d="M430 249H934"/>
+    <path id="temp-wire" d="M430 472H934"/>
+    <path id="echo-wire" d="M430 527H754V745"/>
+    <path id="trig-wire" d="M430 576H688V745"/>
+    <path id="vcc-wire" d="M430 381H800V664H1323"/>
+    <path id="ground-wire" d="M430 625H1284"/>
+    <path id="servo-signal" d="M344 655V755"/>
+    <path id="servo-vcc" d="M208 655V755"/>
+    <path id="servo-ground" d="M518 625V721H276V755"/>
+    <path id="echo-ground" d="M818 745V706H1284V625"/>
+    <path id="echo-vcc" d="M622 745V685H1323V664"/>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #242a2c; }
+      .title { font-size: 36px; font-weight: 700; }
+      .sub { font-size: 15px; fill: #4c5b58; }
+      .heading { font-size: 21px; font-weight: 700; }
+      .label { font-size: 15px; font-weight: 600; }
+      .small { font-size: 13px; }
+      .micro { font-size: 12px; }
+      .light { fill: #e8f2f0; }
+      .muted { fill: #5e6664; }
+      .pin { font-family: Consolas, "Courier New", monospace; font-size: 18px; font-weight: 700; }
+      .wire, .bridge { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire { stroke-width: 5; }
+      .bridge { stroke: #f9f8f3; stroke-width: 12; }
+      .vcc { stroke: #bf322a; color: #bf322a; }
+      .gnd { stroke: #242a2c; color: #242a2c; }
+      .dq { stroke: #245eac; color: #245eac; }
+      .led { stroke: #7853a9; color: #7853a9; }
+      .trig { stroke: #287758; color: #287758; }
+      .echo { stroke: #a77200; color: #a77200; }
+      .servo { stroke: #bd581d; color: #bd581d; }
+      .junction { fill: currentColor; }
+      .terminal { fill: #fffefa; stroke-width: 3; }
+    </style>
+  </defs>
+
+  <rect width="1480" height="1030" fill="#f9f8f3"/>
+  <text x="64" y="76" class="title">Arduino 感应小门接线图</text>
+  <text x="65" y="109" class="sub">按实物照片摆放元件。以 Arduino 丝印和电气连接为准。</text>
+  <g transform="translate(1002 75)">
+    <path d="M0 0h25" class="wire vcc"/><text x="37" y="5" class="label">VCC</text>
+    <path d="M112 0h25" class="wire gnd"/><text x="149" y="5" class="label">GND</text>
+    <path d="M225 0h25" class="wire dq"/><text x="262" y="5" class="label">信号线</text>
+  </g>
+  <path d="M64 133H1418" stroke="#cbd2cb"/>
+
+  <g aria-label="Arduino UNO R4 WiFi">
+    <rect x="74" y="170" width="356" height="485" rx="20" fill="#194963" stroke="#183b50" stroke-width="2"/>
+    <path d="M91 218h253v412H91Z" fill="#1c516d"/>
+    <text x="103" y="203" class="heading light">Arduino UNO R4 WiFi</text>
+    <g fill="#2b5970" stroke="#b7cad1" stroke-width="2">
+      <circle cx="94" cy="230" r="6"/><circle cx="94" cy="626" r="6"/>
+      <circle cx="412" cy="190" r="6"/>
+    </g>
+    <rect x="117" y="264" width="127" height="100" rx="6" fill="#21343c" stroke="#83a0a6"/>
+    <g fill="#9aaeb4">
+      <path d="M132 258v-12h5v12m10 0v-12h5v12m10 0v-12h5v12m10 0v-12h5v12m10 0v-12h5v12m10 0v-12h5v12m10 0v-12h5v12"/>
+      <path d="M132 371v12h5v-12m10 0v12h5v-12m10 0v12h5v-12m10 0v12h5v-12m10 0v12h5v-12m10 0v12h5v-12m10 0v12h5v-12"/>
+    </g>
+    <text x="154" y="322" class="small light">RA4M1</text>
+    <rect x="111" y="406" width="139" height="85" rx="7" fill="#1a4053" stroke="#577f8f"/>
+    <rect x="119" y="413" width="121" height="70" fill="url(#holes)" opacity=".75"/>
+    <rect x="107" y="539" width="116" height="71" rx="6" fill="#71898d"/>
+    <rect x="112" y="545" width="106" height="58" rx="4" fill="#9bb2b6"/>
+    <text x="133" y="579" class="micro">Wi-Fi</text>
+    <path d="M104 656v-24q0-9 9-9h40q9 0 9 9v24Z" fill="#aebec1"/>
+    <path d="M113 652h40" stroke="#495c65" stroke-width="3" stroke-linecap="round"/>
+    <g text-anchor="end" class="pin">
+      <text x="404" y="255" class="light">D5</text>
+      <text x="404" y="387" class="light">3.3V</text>
+      <text x="404" y="478" class="light">D4</text>
+      <text x="404" y="533" class="light">A2</text>
+      <text x="404" y="582" class="light">A1</text>
+      <text x="404" y="631" class="light">GND</text>
+    </g>
+    <text x="196" y="638" class="pin light">5V</text>
+    <text x="328" y="638" class="pin light">D11</text>
+  </g>
+
+  <g aria-label="面包板">
+    <rect x="934" y="170" width="432" height="554" rx="16" fill="#fbfbf7" stroke="#b7c0b9" stroke-width="2"/>
+    <rect x="949" y="218" width="110" height="488" rx="4" fill="url(#holes)"/>
+    <rect x="1080" y="218" width="168" height="488" rx="4" fill="url(#holes)"/>
+    <rect x="1064" y="219" width="11" height="485" rx="4" fill="#e9ebe3"/>
+    <text x="955" y="203" class="heading">面包板</text>
+    <text x="1284" y="204" class="label" text-anchor="middle">−</text>
+    <text x="1323" y="204" class="label" fill="#bf322a" style="fill:#bf322a" text-anchor="middle">+</text>
+    <path d="M1284 219V696" class="wire gnd"/>
+    <path d="M1323 219V696" class="wire vcc"/>
+    <rect x="946" y="225" width="304" height="118" rx="9" fill="#fbfbf7" stroke="#dde2da"/>
+    <rect x="946" y="415" width="304" height="172" rx="9" fill="#fbfbf7" stroke="#dde2da"/>
+
+    <path d="M934 249h48" class="wire led"/>
+    <path d="M1034 249h53" class="wire led"/>
+    <path d="M982 249l7-9 8 18 8-18 8 18 8-18 7 9h6" fill="none" stroke="#7853a9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1147 249H1284" class="wire gnd"/>
+    <path d="M1087 249h13m31 0h16" stroke="#73808a" stroke-width="4"/>
+    <path d="M1100 259v-19q0-17 15-17t16 17v19z" fill="#def2ee" stroke="#426760" stroke-width="2"/>
+    <path d="M1097 259h37" stroke="#426760" stroke-width="3" stroke-linecap="round"/>
+    <text x="975" y="283" class="small">限流电阻</text>
+    <text x="1117" y="283" class="label" text-anchor="middle">透明 LED</text>
+    <text x="1085" y="310" class="micro muted">阳极</text>
+    <text x="1146" y="310" class="micro muted">阴极</text>
+    <circle cx="1284" cy="249" r="5" class="junction gnd"/>
+
+    <text x="958" y="445" class="label">DS18B20</text>
+    <path d="M934 472h181" class="wire dq"/>
+    <path d="M1115 485h169" class="wire gnd"/>
+    <path d="M1115 498h208" class="wire vcc"/>
+    <path d="M1284 488v20" stroke="#fbfbf7" stroke-width="12"/>
+    <path d="M1284 488v20" class="wire gnd"/>
+    <path d="M1050 472v44h25l8-7 8 14 8-14 8 14 8-14 8 7h42v-18" class="wire dq" style="stroke-width:3"/>
+    <circle cx="1050" cy="472" r="5" class="junction dq"/>
+    <circle cx="1165" cy="498" r="5" class="junction vcc"/>
+    <circle cx="1323" cy="498" r="5" class="junction vcc"/>
+    <circle cx="1284" cy="485" r="5" class="junction gnd"/>
+    <path d="M1086 464h33v42h-33q-17-2-17-21t17-21" fill="#36434d" stroke="#27323c" stroke-width="1.5"/>
+    <text x="1128" y="470" class="micro" style="fill:#245eac">DQ</text>
+    <text x="1128" y="485" class="micro" style="fill:#242a2c">GND</text>
+    <text x="1128" y="498" class="micro" style="fill:#bf322a">VDD</text>
+    <text x="1099" y="548" class="small" text-anchor="middle">4.7 kΩ 上拉</text>
+  </g>
+
+  <g aria-label="实物连线">
+    <use href="#led-wire" class="wire led"/>
+    <use href="#temp-wire" class="wire dq"/>
+    <use href="#vcc-wire" class="bridge"/>
+    <use href="#vcc-wire" class="wire vcc"/>
+    <use href="#servo-vcc" class="wire vcc"/>
+    <use href="#servo-signal" class="wire servo"/>
+    <use href="#ground-wire" class="bridge"/>
+    <use href="#ground-wire" class="wire gnd"/>
+    <use href="#servo-ground" class="bridge"/>
+    <use href="#servo-ground" class="wire gnd"/>
+    <use href="#echo-ground" class="bridge"/>
+    <use href="#echo-ground" class="wire gnd"/>
+    <use href="#echo-vcc" class="bridge"/>
+    <use href="#echo-vcc" class="wire vcc"/>
+    <use href="#echo-wire" class="bridge"/>
+    <use href="#echo-wire" class="wire echo"/>
+    <use href="#trig-wire" class="bridge"/>
+    <use href="#trig-wire" class="wire trig"/>
+    <circle cx="518" cy="625" r="5" class="junction gnd"/>
+    <circle cx="1284" cy="625" r="5" class="junction gnd"/>
+    <circle cx="1323" cy="664" r="5" class="junction vcc"/>
+    <circle cx="430" cy="249" r="5" class="terminal led"/>
+    <circle cx="430" cy="381" r="5" class="terminal vcc"/>
+    <circle cx="430" cy="472" r="5" class="terminal dq"/>
+    <circle cx="430" cy="527" r="5" class="terminal echo"/>
+    <circle cx="430" cy="576" r="5" class="terminal trig"/>
+    <circle cx="430" cy="625" r="5" class="terminal gnd"/>
+    <circle cx="208" cy="655" r="5" class="terminal vcc"/>
+    <circle cx="344" cy="655" r="5" class="terminal servo"/>
+    <text x="456" y="370" class="small" style="fill:#982c27">面包板正轨 · 3.3V</text>
+  </g>
+
+  <g aria-label="SG90 舵机">
+    <rect x="165" y="755" width="224" height="139" rx="13" fill="#e8f0f9" stroke="#819cbb" stroke-width="2"/>
+    <rect x="150" y="802" width="31" height="37" rx="7" fill="#b8cde6" stroke="#819cbb"/>
+    <rect x="375" y="802" width="31" height="37" rx="7" fill="#b8cde6" stroke="#819cbb"/>
+    <circle cx="161" cy="820" r="4" fill="#f9f8f3"/>
+    <circle cx="395" cy="820" r="4" fill="#f9f8f3"/>
+    <text x="208" y="781" class="micro" text-anchor="middle">V+</text>
+    <text x="276" y="781" class="micro" text-anchor="middle">GND</text>
+    <text x="344" y="781" class="micro" text-anchor="middle">信号</text>
+    <rect x="187" y="803" width="119" height="69" rx="9" fill="#234f87"/>
+    <text x="246" y="844" class="heading light" text-anchor="middle">SG90</text>
+    <circle cx="341" cy="836" r="24" fill="#c1d6ef" stroke="#6687af" stroke-width="2"/>
+    <circle cx="341" cy="836" r="8" fill="#eff5fc" stroke="#6687af" stroke-width="2"/>
+    <circle cx="208" cy="755" r="5" class="terminal vcc"/>
+    <circle cx="276" cy="755" r="5" class="terminal gnd"/>
+    <circle cx="344" cy="755" r="5" class="terminal servo"/>
+  </g>
+
+  <g aria-label="HC-SR04 超声波传感器">
+    <rect x="585" y="745" width="271" height="149" rx="12" fill="#dceaf3" stroke="#819cae" stroke-width="2"/>
+    <text x="621" y="770" class="micro" text-anchor="middle">VCC</text>
+    <text x="688" y="770" class="micro" text-anchor="middle">TRIG</text>
+    <text x="754" y="770" class="micro" text-anchor="middle">ECHO</text>
+    <text x="818" y="770" class="micro" text-anchor="middle">GND</text>
+    <circle cx="643" cy="831" r="38" fill="#99adba" stroke="#617380" stroke-width="2"/>
+    <circle cx="797" cy="831" r="38" fill="#99adba" stroke="#617380" stroke-width="2"/>
+    <circle cx="643" cy="831" r="27" fill="#344750"/>
+    <circle cx="797" cy="831" r="27" fill="#344750"/>
+    <text x="720" y="833" class="label" text-anchor="middle">HC-SR04</text>
+    <circle cx="622" cy="745" r="5" class="terminal vcc"/>
+    <circle cx="688" cy="745" r="5" class="terminal trig"/>
+    <circle cx="754" cy="745" r="5" class="terminal echo"/>
+    <circle cx="818" cy="745" r="5" class="terminal gnd"/>
+  </g>
+
+  <g transform="translate(936 761)">
+    <circle cx="6" cy="4" r="4" fill="#242a2c"/>
+    <text x="19" y="9" class="small muted">实心点表示电气相连。留白跨线互不相连。</text>
+    <text x="0" y="37" class="small muted">面包板孔位为电气示意。</text>
+  </g>
+  <path d="M64 923H1418" stroke="#cbd2cb"/>
+  <text x="65" y="957" class="label">供电核对</text>
+  <text x="170" y="957" class="small">照片中舵机直接接 Arduino 5V。实物上电测试建议改用独立稳压 5V，电源负极连 Arduino GND。</text>
+  <text x="170" y="986" class="small">照片中超声波模块接面包板 3.3V 正轨。请按手上模块的额定电压确认供电，常见 HC-SR04 额定 5V。</text>
+</svg>
